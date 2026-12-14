@@ -312,7 +312,7 @@
         <select class="amt-select" id="subAmount">
           <option value="1000">₹1,000 a month</option>
           <option value="2000">₹2,000 a month</option>
-          <option value="5000">₹5,000 a month</option>
+          <option value="5000" selected>₹5,000 a month</option>
           <option value="10000">₹10,000 a month</option>
         </select>
 
@@ -349,9 +349,9 @@
         </div>
         <div id="subWrap">
           <!-- One Razorpay Subscription Button per amount; the dropdown shows the matching one -->
-          <div class="rzp-wrap sub-btn" data-amount="1000"><form><script src="https://cdn.razorpay.com/static/widget/subscription-button.js" data-subscription_button_id="pl_TnRQk50Klw1Whp" data-button_theme="brand-color" async></script></form></div>
+          <div class="rzp-wrap sub-btn" data-amount="1000" hidden><form><script src="https://cdn.razorpay.com/static/widget/subscription-button.js" data-subscription_button_id="pl_TnRQk50Klw1Whp" data-button_theme="brand-color" async></script></form></div>
           <div class="rzp-wrap sub-btn" data-amount="2000" hidden><form><script src="https://cdn.razorpay.com/static/widget/subscription-button.js" data-subscription_button_id="pl_TnRT0RFbQTZUgc" data-button_theme="brand-color" async></script></form></div>
-          <div class="rzp-wrap sub-btn" data-amount="5000" hidden><form><script src="https://cdn.razorpay.com/static/widget/subscription-button.js" data-subscription_button_id="pl_TnRVLvTXWyxS3n" data-button_theme="brand-color" async></script></form></div>
+          <div class="rzp-wrap sub-btn" data-amount="5000"><form><script src="https://cdn.razorpay.com/static/widget/subscription-button.js" data-subscription_button_id="pl_TnRVLvTXWyxS3n" data-button_theme="brand-color" async></script></form></div>
           <div class="rzp-wrap sub-btn" data-amount="10000" hidden><form><script src="https://cdn.razorpay.com/static/widget/subscription-button.js" data-subscription_button_id="pl_TnRXZUvDDr1Dwz" data-button_theme="brand-color" async></script></form></div>
         </div>
         <div class="soon" id="subSoon" hidden>Monthly giving opens very soon. Meanwhile, you can give once.</div>
