@@ -44,7 +44,7 @@
   .brand-mark{width:44px;height:44px;border-radius:12px;background:#fff;display:grid;place-items:center;box-shadow:0 6px 16px -8px rgba(91,91,170,.6);overflow:hidden}
   .brand-mark img{width:40px;height:40px;display:block}
   .brand small{display:block;font:700 12px "Nunito",sans-serif;color:var(--muted);letter-spacing:.02em;line-height:1}
-  .nav-cta{background:var(--ink);color:var(--paper);text-decoration:none;font-weight:800;padding:10px 20px;border-radius:999px;font-size:15px;transition:transform .2s}
+  .nav-cta{background:var(--ink);color:var(--paper);text-decoration:none;font-weight:800;padding:10px 20px;border-radius:999px;font-size:15px;white-space:nowrap;flex-shrink:0;transition:transform .2s}
   .nav-cta:hover{transform:translateY(-2px)}
   .nav-right{display:flex;align-items:center;gap:18px}
   .nav-home{font-weight:800;font-size:15px;color:var(--ink-2);text-decoration:none}
@@ -164,14 +164,15 @@
 
   @media (max-width:880px){
     .wrap{padding:0 16px}
-    nav{padding:14px 0;gap:8px}
+    nav{padding:14px 0;gap:10px}
     .brand{font-size:16px;gap:8px;min-width:0}
+    .brand > span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .brand-mark{width:36px;height:36px;flex-shrink:0}
     .brand-mark img{width:32px;height:32px}
     .brand small{display:none}
     .nav-right{gap:10px;flex-shrink:0}
-    .nav-home{font-size:14px}
-    .nav-cta{padding:8px 14px;font-size:13px;white-space:nowrap}
+    .nav-home{font-size:14px;white-space:nowrap}
+    .nav-cta{padding:9px 15px;font-size:13.5px;white-space:nowrap}
     .hero,.give-grid{grid-template-columns:1fr}
     .hero{padding:12px 0 44px;gap:28px}
     .hero h1{font-size:clamp(32px,9vw,48px)}
@@ -183,8 +184,18 @@
     .stats .stat:first-child{grid-column:1/-1}
     .row{grid-template-columns:1fr}
     .live,form,.give-card{padding:20px 16px}
+    .live-head{flex-wrap:wrap;gap:4px 10px}
+    .count-of{font-size:16px}
     .rzp-wrap{transform:none}
     section.give{padding:48px 0}
+  }
+  @media (max-width:520px){
+    .nav-home{display:none}
+    .brand{font-size:15px}
+    .nav-cta{padding:8px 14px;font-size:13px}
+    .hero .btn{width:100%}
+    .tab{font-size:14px;padding:10px 8px}
+    footer{padding:24px 0;font-size:13px;line-height:1.6}
   }
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
