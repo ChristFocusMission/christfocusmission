@@ -39,7 +39,6 @@ class CFMApp {
     this.campaignFilter = 'all';
     this.priorityFilter = 'all';
     this.assignedFilter = 'all';
-    this.corpusFilter = 'all'; // 'all' | 'corpus' | 'general'
     this.supporterTypeFilter = 'all'; // 'all' | 'Donor' | 'Monthly Supporter' | 'Volunteer Ambassador'
     // Default currency: INR (Indian Rupee ₹)
     const savedCurrency = localStorage.getItem(CFM_STORAGE_KEYS.ACTIVE_CURRENCY);
@@ -226,14 +225,6 @@ class CFMApp {
       });
     }
 
-    const corpusSelect = document.getElementById('filter-corpus');
-    if (corpusSelect) {
-      corpusSelect.addEventListener('change', (e) => {
-        this.corpusFilter = e.target.value;
-        this.renderMainContent();
-      });
-    }
-
     const supporterTypeSelect = document.getElementById('filter-supporter-type');
     if (supporterTypeSelect) {
       supporterTypeSelect.addEventListener('change', (e) => {
@@ -378,13 +369,6 @@ class CFMApp {
 
       // Priority filter
       if (this.priorityFilter !== 'all' && lead.priority !== this.priorityFilter) return false;
-
-      // Corpus filter (Yes / No)
-      if (this.corpusFilter && this.corpusFilter !== 'all') {
-        const isCorpus = Boolean(lead.isCorpus === true || lead.isCorpus === 'Yes' || lead.isCorpus === 'yes');
-        if (this.corpusFilter === 'corpus' && !isCorpus) return false;
-        if (this.corpusFilter === 'general' && isCorpus) return false;
-      }
 
       // Supporter Type filter (Donor, Monthly Supporter, Volunteer Ambassador)
       if (this.supporterTypeFilter && this.supporterTypeFilter !== 'all') {
@@ -726,11 +710,6 @@ class CFMApp {
 
         <!-- Statutory Compliance & Supporter Stewardship Badges -->
         <div class="my-1.5 flex flex-wrap gap-1 items-center">
-          ${lead.isCorpus ? `
-            <span class="inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-purple-100 text-purple-800 border border-purple-200" title="Corpus Gift - Sec 11(1)(d)">
-              <i class="fas fa-landmark text-[9px]"></i> Corpus Gift
-            </span>
-          ` : ''}
           ${lead.pan ? `
             <span class="inline-flex items-center gap-1 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200" title="Income Tax PAN">
               <i class="fas fa-id-card text-[9px] text-slate-500"></i> ${this.escapeHtml(lead.pan)}
@@ -986,11 +965,6 @@ class CFMApp {
                       <span class="text-[10px] px-1.5 py-0.2 rounded font-semibold bg-slate-100 text-slate-600">
                         ${lead.leadType || 'Individual'}
                       </span>
-                      ${lead.isCorpus ? `
-                        <span class="text-[10px] px-1.5 py-0.2 rounded font-bold bg-purple-100 text-purple-800 border border-purple-200">
-                          Corpus
-                        </span>
-                      ` : ''}
                       ${lead.pan ? `
                         <span class="text-[10px] px-1.5 py-0.2 rounded font-mono bg-slate-100 text-slate-700">
                           ${this.escapeHtml(lead.pan)}
@@ -1095,11 +1069,6 @@ class CFMApp {
                         const refCount = this.getReferralsCount(lead.id);
                         return `
                           <div class="mt-1 flex items-center gap-1.5 flex-wrap">
-                            ${lead.isCorpus ? `
-                              <span class="text-[10px] px-1.5 py-0.2 rounded font-bold bg-purple-100 text-purple-800 border border-purple-200" title="Corpus Gift - Sec 11(1)(d)">
-                                <i class="fas fa-landmark text-[9px]"></i> Corpus
-                              </span>
-                            ` : ''}
                             ${lead.pan ? `
                               <span class="text-[10px] px-1.5 py-0.2 rounded font-mono font-bold bg-slate-100 text-slate-700 border border-slate-200" title="Income Tax PAN">
                                 PAN: ${this.escapeHtml(lead.pan)}
@@ -1376,28 +1345,6 @@ class CFMApp {
   getReferralsCount(leadId) {
     if (!leadId) return 0;
     return this.leads.filter(l => l.referredBy === leadId || l.parentLeadId === leadId).length;
-  }
-
-  // Handle Corpus donation toggle in Lead Add/Edit modal
-  handleCorpusChangeInForm(val) {
-    const box = document.getElementById('modal-lead-corpus-direction-box');
-    const warning = document.getElementById('modal-lead-corpus-high-value-warning');
-    const isCorpus = (val === 'Yes');
-    if (box) {
-      box.classList.toggle('hidden', !isCorpus);
-    }
-    if (warning) {
-      const amount = Number(document.getElementById('modal-lead-amount')?.value || 0);
-      const received = Number(document.getElementById('modal-lead-received')?.value || 0);
-      const maxAmt = Math.max(amount, received);
-      // Highlight requirement for gifts of 1 lakh or more
-      if (maxAmt >= 100000) {
-        warning.classList.remove('opacity-75');
-        warning.classList.add('ring-2', 'ring-amber-500', 'bg-amber-100');
-      } else {
-        warning.classList.remove('ring-2', 'ring-amber-500');
-      }
-    }
   }
 
   // Handle Supporter Type changes in modal
@@ -3771,12 +3718,6 @@ class CFMApp {
       tierBadge.classList.remove('hidden');
     }
 
-    const isCorpus = Boolean(lead.isCorpus === true || lead.isCorpus === 'Yes' || lead.isCorpus === 'yes');
-    const corpusBadge = document.getElementById('detail-lead-corpus-badge');
-    if (corpusBadge) {
-      corpusBadge.classList.toggle('hidden', !isCorpus);
-    }
-
     const panBadge = document.getElementById('detail-lead-pan-badge');
     if (panBadge) {
       if (lead.pan) {
@@ -3790,14 +3731,13 @@ class CFMApp {
     const citizenBadge = document.getElementById('detail-lead-citizenship-badge');
     if (citizenBadge) {
       const isIndian = lead.citizenshipConfirmed !== 'No';
-      citizenBadge.textContent = isIndian ? 'Indian Citizen' : 'Foreign / Pending';
+      citizenBadge.textContent = isIndian ? 'Indian Citizen' : 'Not confirmed';
       citizenBadge.classList.remove('hidden');
     }
 
-    // 1. Statutory Tax Compliance & Digital Audit Trail Card
+    // 1. Donor records and audit trail
     const complianceCard = document.getElementById('detail-lead-compliance-card');
     if (complianceCard) {
-      const isHighValue = (Number(lead.expectedAmount || 0) >= 100000) || (Number(lead.receivedAmount || 0) >= 100000);
       complianceCard.innerHTML = `
         <div class="p-4 rounded-xl border border-emerald-200 bg-gradient-to-br from-emerald-50/70 via-white to-slate-50 space-y-3 shadow-sm">
           <div class="flex items-center justify-between border-b border-emerald-200/80 pb-2.5">
@@ -3806,43 +3746,30 @@ class CFMApp {
                 <i class="fas fa-file-invoice"></i>
               </span>
               <div>
-                <h4 class="font-bold text-slate-900 text-xs">Statutory Compliance, Tax (80G/10BD) & Audit Trail</h4>
-                <p class="text-[10px] text-slate-500">Official Non-Profit Trust Regulatory Records & Digital Evidence</p>
+                <h4 class="font-bold text-slate-900 text-xs">Donor records and audit trail</h4>
+                <p class="text-[10px] text-slate-500">Donations are not currently eligible for 80G deduction.</p>
               </div>
             </div>
-            <span class="px-2 py-0.5 rounded text-[10px] font-bold ${isCorpus ? 'bg-amber-100 text-amber-900 border border-amber-300' : 'bg-emerald-100 text-emerald-800 border border-emerald-300'}">
-              ${isCorpus ? 'Corpus Gift (Sec 11(1)(d))' : 'General Revenue Gift'}
-            </span>
           </div>
 
-          <!-- Tax ID, Citizenship & Address Grid -->
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs bg-slate-50/80 p-3 rounded-lg border border-slate-200/70">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-slate-50/80 p-3 rounded-lg border border-slate-200/70">
             <div>
               <span class="text-slate-400 block text-[10px] uppercase font-bold">PAN Number</span>
               <span class="font-mono font-bold text-slate-900 text-xs">
                 ${lead.pan ? this.escapeHtml(lead.pan) : '<span class="text-rose-500 font-sans italic">Pending Submission</span>'}
               </span>
-              <span class="text-[10px] text-slate-400 block mt-0.5">Required for Form 10BD</span>
             </div>
             <div>
               <span class="text-slate-400 block text-[10px] uppercase font-bold">Citizenship Status</span>
               <span class="font-bold text-slate-900 text-xs">
-                ${lead.citizenshipConfirmed !== 'No' ? '✓ Indian Citizen' : 'Foreign / Pending Verification'}
+                ${lead.citizenshipConfirmed !== 'No' ? '✓ Indian Citizen' : 'Not confirmed'}
               </span>
-              <span class="text-[10px] text-slate-400 block mt-0.5">FCRA Segregation</span>
-            </div>
-            <div>
-              <span class="text-slate-400 block text-[10px] uppercase font-bold">Corpus Classification</span>
-              <span class="font-bold ${isCorpus ? 'text-amber-800' : 'text-slate-800'} text-xs">
-                ${isCorpus ? 'Yes — Capital Fund (Corpus)' : 'No — Operational Gift'}
-              </span>
-              <span class="text-[10px] text-slate-400 block mt-0.5">Trust Balance Sheet</span>
+              <span class="text-[10px] text-slate-400 block mt-0.5">We cannot accept foreign contributions.</span>
             </div>
           </div>
 
-          <!-- Postal Address -->
           <div class="p-2.5 rounded-lg bg-white border border-slate-200 text-xs">
-            <span class="text-slate-400 block text-[10px] uppercase font-bold">Full Postal Address (Tax Receipts & 80G Reporting)</span>
+            <span class="text-slate-400 block text-[10px] uppercase font-bold">Full postal address</span>
             <p class="text-slate-800 font-medium whitespace-pre-line mt-0.5">
               ${lead.address ? this.escapeHtml(lead.address) : '<span class="text-slate-400 italic">No formal postal address recorded yet.</span>'}
             </p>
@@ -3869,57 +3796,6 @@ class CFMApp {
               </span>
             </div>
           </div>
-
-          <!-- Corpus Direction Copy Attachments (Mandatory Signed Letter if >= 1 Lakh) -->
-          ${isCorpus ? `
-            <div class="p-3 bg-amber-50/80 border border-amber-300 rounded-lg space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="font-bold text-amber-950 text-xs flex items-center gap-1.5">
-                  <i class="fas fa-file-shield text-amber-700"></i> Corpus Direction Copy Attachments
-                </span>
-                <span class="text-[10px] text-amber-800 font-bold bg-amber-200/80 px-2 py-0.5 rounded">
-                  Sec 11(1)(d)
-                </span>
-              </div>
-
-              ${isHighValue ? `
-                <div class="p-2 bg-amber-100/90 border border-amber-400 rounded text-[11px] text-amber-950 flex items-start gap-2 font-medium">
-                  <i class="fas fa-circle-exclamation text-amber-700 mt-0.5 shrink-0"></i>
-                  <span><strong>Statutory Requirement (₹1 Lakh+ Gift):</strong> A signed direction letter from the donor confirming corpus treatment is mandatory alongside the official receipt PDF.</span>
-                </div>
-              ` : ''}
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs pt-1">
-                <div class="p-2 bg-white rounded border border-slate-200 flex items-center justify-between">
-                  <div>
-                    <span class="text-[10px] text-slate-400 block font-bold">1. Receipt PDF Document</span>
-                    <span class="font-medium text-slate-800 truncate block max-w-[180px]">
-                      ${lead.corpusReceiptUrl ? this.escapeHtml(lead.corpusReceiptUrl) : '<span class="text-slate-400 italic">No receipt attached</span>'}
-                    </span>
-                  </div>
-                  ${lead.corpusReceiptUrl ? `
-                    <a href="${this.escapeHtml(lead.corpusReceiptUrl)}" target="_blank" class="text-amber-700 hover:text-amber-900 font-bold text-xs p-1">
-                      <i class="fas fa-arrow-up-right-from-square"></i>
-                    </a>
-                  ` : ''}
-                </div>
-
-                <div class="p-2 bg-white rounded border border-slate-200 flex items-center justify-between">
-                  <div>
-                    <span class="text-[10px] text-slate-400 block font-bold">2. Signed Direction Letter</span>
-                    <span class="font-medium text-slate-800 truncate block max-w-[180px]">
-                      ${lead.corpusLetterUrl ? this.escapeHtml(lead.corpusLetterUrl) : '<span class="text-rose-500 italic">Letter Pending</span>'}
-                    </span>
-                  </div>
-                  ${lead.corpusLetterUrl ? `
-                    <a href="${this.escapeHtml(lead.corpusLetterUrl)}" target="_blank" class="text-amber-700 hover:text-amber-900 font-bold text-xs p-1">
-                      <i class="fas fa-arrow-up-right-from-square"></i>
-                    </a>
-                  ` : ''}
-                </div>
-              </div>
-            </div>
-          ` : ''}
 
         </div>
       `;
@@ -4269,18 +4145,6 @@ class CFMApp {
       const ipEl = document.getElementById('modal-lead-ip-address');
       if (ipEl) ipEl.value = lead.ipAddress || '';
 
-      const isCorpusVal = (lead.isCorpus === true || lead.isCorpus === 'Yes') ? 'Yes' : 'No';
-      const corpusEl = document.getElementById('modal-lead-is-corpus');
-      if (corpusEl) corpusEl.value = isCorpusVal;
-
-      const receiptEl = document.getElementById('modal-lead-corpus-receipt-url');
-      if (receiptEl) receiptEl.value = lead.corpusReceiptUrl || '';
-
-      const letterEl = document.getElementById('modal-lead-corpus-letter-url');
-      if (letterEl) letterEl.value = lead.corpusLetterUrl || '';
-
-      this.handleCorpusChangeInForm(isCorpusVal);
-
       // Supporter Type & Referral Records
       const suppType = this.getSupporterType(lead);
       const suppTypeEl = document.getElementById('modal-lead-supporter-type');
@@ -4338,17 +4202,6 @@ class CFMApp {
       const ipEl = document.getElementById('modal-lead-ip-address');
       if (ipEl) ipEl.value = '103.21.244.10';
 
-      const corpusEl = document.getElementById('modal-lead-is-corpus');
-      if (corpusEl) corpusEl.value = 'No';
-
-      const receiptEl = document.getElementById('modal-lead-corpus-receipt-url');
-      if (receiptEl) receiptEl.value = '';
-
-      const letterEl = document.getElementById('modal-lead-corpus-letter-url');
-      if (letterEl) letterEl.value = '';
-
-      this.handleCorpusChangeInForm('No');
-
       const suppTypeEl = document.getElementById('modal-lead-supporter-type');
       if (suppTypeEl) suppTypeEl.value = defaultParentId ? 'Volunteer Ambassador' : 'Donor';
 
@@ -4395,10 +4248,6 @@ class CFMApp {
     const paymentId = (document.getElementById('modal-lead-payment-id')?.value || '').trim();
     const donationDateTime = document.getElementById('modal-lead-donation-datetime')?.value || '';
     const ipAddress = (document.getElementById('modal-lead-ip-address')?.value || '').trim();
-    const isCorpusVal = document.getElementById('modal-lead-is-corpus')?.value || 'No';
-    const isCorpus = (isCorpusVal === 'Yes');
-    const corpusReceiptUrl = (document.getElementById('modal-lead-corpus-receipt-url')?.value || '').trim();
-    const corpusLetterUrl = (document.getElementById('modal-lead-corpus-letter-url')?.value || '').trim();
 
     // Extract Supporter Type & Referral Records (Rule: for record-keeping only, no rewards/perks)
     const supporterType = document.getElementById('modal-lead-supporter-type')?.value || 'Donor';
@@ -4431,16 +4280,12 @@ class CFMApp {
       prayerRequests: document.getElementById('modal-lead-prayer').value.trim(),
       notes: document.getElementById('modal-lead-notes').value.trim(),
 
-      // Statutory Compliance & Tax reporting (Form 10BD / 80G / FCRA)
       pan,
       citizenshipConfirmed,
       address,
       paymentId,
       donationDateTime,
       ipAddress,
-      isCorpus,
-      corpusReceiptUrl,
-      corpusLetterUrl,
 
       // Supporter Type & Referral Stewardship (Record-Keeping Only)
       supporterType,
@@ -5389,9 +5234,6 @@ class CFMApp {
       "PAN",
       "Address",
       "Citizenship Confirmed",
-      "Corpus",
-      "Corpus Receipt URL",
-      "Corpus Letter URL",
       "Payment ID",
       "Donation Date Time",
       "IP Address",
@@ -5424,9 +5266,6 @@ class CFMApp {
         '"ABCDE1234F"',
         '"14 Bishop Wallers Avenue, Mylapore, Chennai 600004"',
         '"Yes"',
-        '"No"',
-        '""',
-        '""',
         '"PAY-2026-0891"',
         '"2026-10-18 10:30"',
         '"103.21.124.5"',
@@ -5457,9 +5296,6 @@ class CFMApp {
         '"AABTB8765K"',
         '"22 St. Mark Road, Ashok Nagar, Bengaluru 560025"',
         '"Yes"',
-        '"Yes"',
-        '"https://christfocusmission.org/receipts/REC-10492.pdf"',
-        '"https://christfocusmission.org/docs/corpus-letter-bethel.pdf"',
         '"TXN-8841920412"',
         '"2026-10-15 14:15"',
         '"49.207.181.99"',
@@ -5473,7 +5309,7 @@ class CFMApp {
         '"Email"',
         '"2026-11-05"',
         '"Prayer for youth leaders and regional church plants"',
-        '"Corpus contribution of Rs 1 Lakh towards rural church building endowment."'
+        '"One-off contribution of Rs 1 Lakh towards rural church building."'
       ],
       [
         '"Sarah Abraham"',
@@ -5490,9 +5326,6 @@ class CFMApp {
         '"PQRSA5678M"',
         '"8-2-293 Road No 14, Banjara Hills, Hyderabad 500034"',
         '"Yes"',
-        '"No"',
-        '""',
-        '""',
         '"UPI-992384110"',
         '"2026-10-12 09:45"',
         '"157.48.91.22"',
@@ -5701,9 +5534,6 @@ class CFMApp {
       else if (['pan', 'panno', 'incometaxpan', 'pannumber'].includes(cleaned)) headerMap.pan = idx;
       else if (['address', 'fulladdress', 'postaladdress', 'street'].includes(cleaned)) headerMap.address = idx;
       else if (['citizenship', 'citizenshipconfirmed', 'citizen', 'indiancitizen'].includes(cleaned)) headerMap.citizenshipConfirmed = idx;
-      else if (['corpus', 'iscorpus', 'corpusdonation', 'corpusgift'].includes(cleaned)) headerMap.isCorpus = idx;
-      else if (['corpusreceipt', 'corpusreceipturl', 'receipturl', 'receipt'].includes(cleaned)) headerMap.corpusReceiptUrl = idx;
-      else if (['corpusletter', 'corpusletterurl', 'letterurl', 'signedletter', 'letter'].includes(cleaned)) headerMap.corpusLetterUrl = idx;
       else if (['paymentid', 'txnid', 'transactionid', 'referenceid'].includes(cleaned)) headerMap.paymentId = idx;
       else if (['donationdatetime', 'donationdate', 'datetime', 'paiddate'].includes(cleaned)) headerMap.donationDateTime = idx;
       else if (['ipaddress', 'donorip', 'ip'].includes(cleaned)) headerMap.ipAddress = idx;
@@ -5817,9 +5647,6 @@ class CFMApp {
           pan: (getVal('pan') || '').toUpperCase(),
           address: getVal('address'),
           citizenshipConfirmed: getVal('citizenshipConfirmed') || 'Yes',
-          isCorpus: ['yes', 'true', '1', 'y'].includes((getVal('isCorpus') || '').toLowerCase()),
-          corpusReceiptUrl: getVal('corpusReceiptUrl'),
-          corpusLetterUrl: getVal('corpusLetterUrl'),
           paymentId: getVal('paymentId'),
           donationDateTime: getVal('donationDateTime'),
           ipAddress: getVal('ipAddress'),
@@ -5947,9 +5774,6 @@ class CFMApp {
           pan: item.lead.pan || '',
           address: item.lead.address || '',
           citizenshipConfirmed: item.lead.citizenshipConfirmed || 'Yes',
-          isCorpus: Boolean(item.lead.isCorpus),
-          corpusReceiptUrl: item.lead.corpusReceiptUrl || '',
-          corpusLetterUrl: item.lead.corpusLetterUrl || '',
           paymentId: item.lead.paymentId || '',
           donationDateTime: item.lead.donationDateTime || '',
           ipAddress: item.lead.ipAddress || '',
@@ -6020,9 +5844,6 @@ class CFMApp {
       "PAN",
       "Address",
       "Citizenship Confirmed",
-      "Corpus",
-      "Corpus Receipt URL",
-      "Corpus Letter URL",
       "Payment ID",
       "Donation Date Time",
       "IP Address",
@@ -6060,9 +5881,6 @@ class CFMApp {
         lead.pan || '',
         `"${(lead.address || '').replace(/"/g, '""')}"`,
         lead.citizenshipConfirmed || 'Yes',
-        lead.isCorpus ? 'Yes' : 'No',
-        lead.corpusReceiptUrl || '',
-        lead.corpusLetterUrl || '',
         lead.paymentId || '',
         lead.donationDateTime || '',
         lead.ipAddress || '',

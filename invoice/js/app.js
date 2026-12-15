@@ -406,16 +406,8 @@ class InvoiceApp {
       }
     }
 
-    // Toggle 80G Tax Exemption Note on Voucher Preview
-    const is80gEligible = document.getElementById('receipt-eligible-80g')?.checked !== false;
-    const preview80g = document.getElementById('pv-80g-container');
-    if (preview80g) {
-      if (is80gEligible) {
-        preview80g.classList.remove('hidden');
-      } else {
-        preview80g.classList.add('hidden');
-      }
-    }
+    const previewTaxNote = document.getElementById('pv-tax-note');
+    if (previewTaxNote) previewTaxNote.classList.remove('hidden');
 
     // Apply font styling
     this.applyFontStyle();
@@ -514,12 +506,8 @@ class InvoiceApp {
       scheme: document.getElementById('receipt-scheme')?.value || 'General Donation',
       purpose: document.getElementById('receipt-purpose')?.value.trim() || 'Donation to Christ Focus Mission for Charitable Activities',
       issuedBy: this.currentUser ? this.currentUser.name : 'Authorized Signatory',
-      uniqueRegNo: 'AADTC2907RF20241',
       trustPan: 'AADTC2907R',
-      is80gEligible: document.getElementById('receipt-eligible-80g')?.checked !== false,
-      taxNote: (document.getElementById('receipt-eligible-80g')?.checked !== false) 
-        ? 'Contributions made to Christ Focus Mission are eligible for deduction u/s 80G' 
-        : '',
+      taxNote: 'Donations are not currently eligible for 80G deduction.',
       fontStyle: this.fontStyle,
       createdAt: new Date().toISOString()
     };
@@ -1032,13 +1020,8 @@ class InvoiceApp {
     setVal('receipt-amount-words', r.amountWords || (r.amount ? this.numberToIndianWords(r.amount) + ' Only' : ''));
     setVal('payment-ref-no', r.paymentRefNo || '');
     setVal('payment-bank-name', r.bankName || '');
-    if (r.scheme) setVal('receipt-scheme', r.scheme);
-
-    // Check 80G tax note preference
-    const cb80g = document.getElementById('receipt-eligible-80g');
-    if (cb80g) {
-      cb80g.checked = (r.is80gEligible !== false) && (r.taxNote !== '');
-    }
+    const schemeChoices = ['King David Music Programme', 'General Charitable Mission', 'Data for Christ Research'];
+    if (r.scheme && schemeChoices.includes(r.scheme)) setVal('receipt-scheme', r.scheme);
 
     // Check payment mode
     const mode = r.paymentMode || 'Cash';
@@ -1182,11 +1165,6 @@ class InvoiceApp {
     document.querySelectorAll('input[name="payment_mode"]').forEach(r => {
       r.addEventListener('change', () => this.updatePreviewFromForm());
     });
-
-    const el80g = document.getElementById('receipt-eligible-80g');
-    if (el80g) {
-      el80g.addEventListener('change', () => this.updatePreviewFromForm());
-    }
   }
 }
 

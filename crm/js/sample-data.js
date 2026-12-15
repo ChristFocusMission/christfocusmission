@@ -132,16 +132,13 @@ const CFM_INITIAL_LEADS = [
     prayerRequests: "Prayer for expanding medical outreach to tribal communities and clinic staff health.",
     notes: "Committed monthly sponsor for health ministries. Volunteer Ambassador introduction on record.",
     
-    // Statutory Compliance & Tax reporting (Form 10BD / 80G / FCRA)
+    // Donor records
     pan: "ABCDE1234F",
     citizenshipConfirmed: "Yes",
     address: "14 Bishop Wallers Avenue, Mylapore, Chennai, Tamil Nadu 600004",
     paymentId: "PAY-2026-0891",
     donationDateTime: "2026-10-18T10:30:00",
     ipAddress: "103.21.124.5",
-    isCorpus: false,
-    corpusReceiptUrl: "",
-    corpusLetterUrl: "",
 
     // Supporter Type & Referral Stewardship (Record-Keeping Only)
     supporterType: "Volunteer Ambassador",
@@ -168,18 +165,15 @@ const CFM_INITIAL_LEADS = [
     probability: 100,
     nextFollowUp: "2026-11-05",
     prayerRequests: "Prayer for pastoral team and regional church plants across rural Karnataka.",
-    notes: "Corpus specific direction contribution of ₹1 Lakh towards rural church building endowment.",
+    notes: "One-off contribution of ₹1 Lakh towards rural church building.",
 
-    // Statutory Compliance & Tax reporting (Form 10BD / 80G / FCRA)
+    // Donor records
     pan: "AABTB8765K",
     citizenshipConfirmed: "Yes",
     address: "22 St. Mark Road, Ashok Nagar, Bengaluru, Karnataka 560025",
     paymentId: "TXN-8841920412",
     donationDateTime: "2026-10-15T14:15:00",
     ipAddress: "49.207.181.99",
-    isCorpus: true,
-    corpusReceiptUrl: "https://christfocusmission.org/receipts/REC-10492.pdf",
-    corpusLetterUrl: "https://christfocusmission.org/docs/corpus-letter-bethel.pdf",
 
     // Supporter Type & Referral Stewardship (Record-Keeping Only)
     supporterType: "Donor",
@@ -208,17 +202,13 @@ const CFM_INITIAL_LEADS = [
     prayerRequests: "Prayer for family health and international software consultancy ventures.",
     notes: "Committed monthly partner for community health outreach. Referred by Dr. Arthur Vance (record-keeping only).",
 
-    // Statutory Compliance & Tax reporting (Form 10BD / 80G / FCRA)
+    // Donor records
     pan: "PQRSA5678M",
     citizenshipConfirmed: "Yes",
     address: "8-2-293 Road No 14, Banjara Hills, Hyderabad, Telangana 500034",
     paymentId: "UPI-992384110",
     donationDateTime: "2026-10-12T09:45:00",
     ipAddress: "157.48.91.22",
-    isCorpus: false,
-    corpusReceiptUrl: "",
-    corpusLetterUrl: "",
-
     // Supporter Type & Referral Stewardship (Record-Keeping Only)
     supporterType: "Monthly Supporter",
     referredBy: "lead-vance",
@@ -246,17 +236,13 @@ const CFM_INITIAL_LEADS = [
     prayerRequests: "Youth leadership discipleship summit and training scholarships.",
     notes: "Council reviewing proposal for youth discipleship sponsorship.",
 
-    // Statutory Compliance & Tax reporting (Form 10BD / 80G / FCRA)
+    // Donor records
     pan: "AAATC9912D",
     citizenshipConfirmed: "Yes",
     address: "45 New Marine Lines, Churchgate, Mumbai, Maharashtra 400020",
     paymentId: "OFFLINE-PLEDGE",
     donationDateTime: "2026-10-16T11:00:00",
     ipAddress: "115.111.23.44",
-    isCorpus: false,
-    corpusReceiptUrl: "",
-    corpusLetterUrl: "",
-
     // Supporter Type & Referral Stewardship (Record-Keeping Only)
     supporterType: "Donor",
     referredBy: "",
@@ -282,18 +268,15 @@ const CFM_INITIAL_LEADS = [
     probability: 100,
     nextFollowUp: "2026-11-20",
     prayerRequests: "Expansion of vocational training centers in North East states.",
-    notes: "Corpus donation of ₹2.5 Lakhs for Mission Training Center Library & Classroom Block. Form 10BD copy verified.",
+    notes: "Contribution of ₹2.5 Lakhs for Mission Training Center Library and Classroom Block.",
 
-    // Statutory Compliance & Tax reporting (Form 10BD / 80G / FCRA)
+    // Donor records
     pan: "AAATE4455G",
     citizenshipConfirmed: "Yes",
     address: "10 Park Street, Mullick Bazar, Kolkata, West Bengal 700016",
     paymentId: "NEFT-N291048821",
     donationDateTime: "2026-10-14T16:20:00",
     ipAddress: "182.72.68.10",
-    isCorpus: true,
-    corpusReceiptUrl: "https://christfocusmission.org/receipts/REC-10508.pdf",
-    corpusLetterUrl: "https://christfocusmission.org/docs/corpus-letter-emmanuel.pdf",
 
     // Supporter Type & Referral Stewardship (Record-Keeping Only)
     supporterType: "Donor",
