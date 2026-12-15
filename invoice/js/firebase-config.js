@@ -536,9 +536,8 @@ class InvoiceFirebaseService {
         purpose: "Donation to Christ Focus Mission for Charitable Activities",
         scheme: "King David Music Programme",
         issuedBy: "Pastor David",
-        uniqueRegNo: "AADTC2907RF20241",
         trustPan: "AADTC2907R",
-        taxNote: "Contributions made to Christ Focus Mission are eligible for deduction u/s 80G",
+        taxNote: "Donations are not currently eligible for 80G deduction.",
         createdAt: "2026-07-06T10:35:00Z"
       }
     ];

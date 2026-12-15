@@ -157,6 +157,9 @@ body { font-family: var(--font-body); background: var(--c-darker); color: var(--
 .cfm-footer-col a:hover { color: var(--c-secondary); }
 .cfm-footer-bottom { max-width: 1100px; margin: 0 auto; padding-top: 24px; border-top: 1px solid rgba(74,75,140,0.1); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
 .cfm-footer-bottom p { color: var(--c-muted); font-size: 0.8rem; }
+.cfm-footer-legal { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; }
+.cfm-footer-legal a { color: var(--c-muted); text-decoration: none; font-size: 0.8rem; }
+.cfm-footer-legal a:hover { color: var(--c-secondary); }
 .cfm-footer-social { display: flex; gap: 12px; }
 .cfm-footer-social a { width: 36px; height: 36px; border-radius: 8px; background: var(--c-card); border: 1px solid rgba(74,75,140,0.15); display: flex; align-items: center; justify-content: center; color: var(--c-muted); text-decoration: none; font-size: 0.9rem; transition: all 0.2s ease; }
 .cfm-footer-social a:hover { background: var(--c-secondary); color: var(--c-dark); border-color: var(--c-secondary); }
@@ -397,7 +400,7 @@ body { font-family: var(--font-body); background: var(--c-darker); color: var(--
     <div class="cfm-section-header reveal">
       <span class="cfm-section-tag">Give Back</span>
       <h2>Support the <span class="accent">Mission</span></h2>
-      <p class="cfm-section-desc">Every rupee you donate goes directly toward empowering the underprivileged and music education for underprivileged children. Your contribution is eligible for tax deduction u/s 80G.</p>
+      <p class="cfm-section-desc">Every rupee you donate goes directly toward empowering the underprivileged and music education for underprivileged children. Donations are not currently eligible for 80G deduction.</p>
     </div>
     <div class="cfm-support-grid cfm-support-grid-single">
       <div class="cfm-support-info reveal">
@@ -414,10 +417,9 @@ body { font-family: var(--font-body); background: var(--c-darker); color: var(--
           <div class="cfm-bank-row"><span class="label">IFSC Code</span><span class="value">CNRB0001287 <button class="cfm-copy-btn" onclick="copyText('CNRB0001287')">Copy</button></span></div>
           <div class="cfm-bank-row"><span class="label">Bank</span><span class="value">Canara Bank</span></div>
           <div class="cfm-bank-row"><span class="label">CSR Reg. No.</span><span class="value">CSR00082712</span></div>
-          <div class="cfm-bank-row"><span class="label">80G Reg. No.</span><span class="value">AADTC2907RF20241</span></div>
           <div class="cfm-bank-row"><span class="label">UPI ID</span><span class="value">319326812539128@cnrb <button class="cfm-copy-btn" onclick="copyText('319326812539128@cnrb')">Copy</button></span></div>
         </div>
-        <div class="cfm-tax-note">&#10003; Contributions eligible for deduction u/s 80G of the Income Tax Act (Reg. No. AADTC2907RF20241)</div>
+        <div class="cfm-tax-note">Donations are not currently eligible for 80G deduction.</div>
       </div>
     </div>
   </section>
@@ -515,7 +517,15 @@ body { font-family: var(--font-body); background: var(--c-darker); color: var(--
       </div>
     </div>
     <div class="cfm-footer-bottom">
-      <p>&#169; 2026 Christ Focus Mission. All rights reserved. | CSR Reg. No. CSR00082712</p>
+      <div>
+        <p>&#169; 2026 Christ Focus Mission. All rights reserved. | CSR Reg. No. CSR00082712</p>
+        <nav class="cfm-footer-legal" aria-label="Policies">
+          <a href="/privacy/">Privacy Policy</a>
+          <a href="/terms/">Terms</a>
+          <a href="/refund/">Refund &amp; Cancellation</a>
+          <a href="/contact/">Contact</a>
+        </nav>
+      </div>
       <div class="cfm-footer-social">
         <a href="https://www.instagram.com/christ_focus_mission/?hl=en" target="_blank" rel="noopener" title="Instagram">&#128247;</a>
         <a href="https://open.spotify.com/artist/7L9p6L5qSnXCa2Dz1xZ5fN" target="_blank" rel="noopener" title="Spotify">&#127925;</a>
