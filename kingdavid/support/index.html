@@ -27,9 +27,9 @@
   html,body{margin:0;padding:0;width:100%;max-width:100vw;overflow-x:clip}
   html{scroll-behavior:smooth}
   body{background:var(--cream);color:var(--ink);font-family:"Nunito",system-ui,sans-serif;font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
-  .bg-wall{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:var(--cream)}
-  .bg-wall video{width:100%;height:100%;object-fit:cover;object-position:center 78%;opacity:.58;transform:scale(1.01)}
-  .bg-wall::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(246,246,251,.55) 0%,rgba(246,246,251,.30) 65%,rgba(246,246,251,.22) 100%)}
+  .bg-wall{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:#161635}
+  .bg-wall video{width:100%;height:100%;object-fit:cover;object-position:center 72%;opacity:.82}
+  .bg-wall::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(246,246,251,.38) 0%,rgba(246,246,251,.15) 65%,rgba(246,246,251,.25) 100%)}
   .wrap,.ticker-wrap,footer{position:relative;z-index:1}
   h1,h2,h3,.display{font-family:"Baloo 2",ui-rounded,system-ui,sans-serif;line-height:1.08;margin:0;overflow-wrap:break-word}
   a{color:inherit}
@@ -56,7 +56,7 @@
   .lead{font-size:17.5px;color:var(--ink-2);margin:0 0 24px;max-width:44ch}
 
   /* compact live counter */
-  .live{background:var(--paper);border-radius:var(--r-lg);padding:22px 24px;box-shadow:var(--shadow);border:1px solid var(--line);position:relative;overflow:hidden}
+  .live{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:var(--r-lg);padding:22px 24px;box-shadow:var(--shadow);border:1px solid rgba(255,255,255,.7);position:relative;overflow:hidden}
   .live-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px 10px;margin-bottom:8px}
   .live-tag{display:inline-flex;align-items:center;gap:7px;font-weight:800;font-size:12px;letter-spacing:.1em;color:var(--amber)}
   .dot{width:9px;height:9px;border-radius:50%;background:var(--amber);animation:pulse 1.8s infinite}
@@ -74,7 +74,7 @@
   .sub-strip b{font-family:"Baloo 2";font-size:20px;font-weight:800;color:var(--ink);line-height:1;font-variant-numeric:tabular-nums}
 
   /* payment card */
-  .give-card{background:var(--paper);border-radius:var(--r-lg);padding:22px;box-shadow:var(--shadow);border:1px solid var(--line)}
+  .give-card{background:rgba(255,255,255,.84);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:var(--r-lg);padding:22px;box-shadow:var(--shadow);border:1px solid rgba(255,255,255,.7)}
   .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--cream);border-radius:999px;padding:4px;margin:0 0 14px}
   .tab{border:0;background:transparent;border-radius:999px;padding:11px 10px;font:800 15px "Nunito",sans-serif;color:var(--ink-2);cursor:pointer;transition:all .15s}
   .tab[aria-selected="true"]{background:var(--paper);color:var(--indigo);box-shadow:0 4px 14px -6px rgba(91,91,170,.45)}
@@ -102,12 +102,7 @@
   .custom-amt span{position:absolute;left:13px;top:50%;transform:translateY(-50%);font:800 15px "Nunito",sans-serif;color:var(--ink-2)}
   .custom-amt input{padding-left:28px}
 
-  /* citizenship declaration */
-  .declare{background:var(--cream);border:1.5px solid var(--line);border-radius:var(--r-sm);padding:12px 14px;margin:0 0 14px;transition:border-color .15s}
-  .declare.checked{border-color:var(--indigo);background:#F8F8FE}
-  .declare label{display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:13.5px;line-height:1.45;color:var(--ink);font-weight:700}
-  .declare input{width:18px;height:18px;margin-top:2px;accent-color:var(--indigo);flex-shrink:0;cursor:pointer}
-  .warn{display:none;color:var(--indigo);font-size:12.5px;font-weight:700;margin:-4px 0 12px;text-align:center}
+  .agree-note{margin:0 0 12px;font-size:12.5px;line-height:1.45;color:var(--ink-2);text-align:center;font-weight:700}
 
   /* razorpay button wrapper */
   .rzp-zone{transition:opacity .2s}
@@ -194,8 +189,7 @@
     .custom-amt{margin:0 0 8px}
     .sub-fields{margin:0 0 8px}
     .sub-input{padding:8px 10px;font-size:13.5px}
-    .declare{padding:8px 10px;margin:0 0 8px}
-    .declare label{font-size:12px;gap:8px}
+    .agree-note{margin:0 0 8px;font-size:11.5px}
     .sub-cta-btn{padding:13px 16px;font-size:15.5px}
     .card-foot{margin-top:8px;padding-top:8px;font-size:10.5px;line-height:1.4}
     .ticker-wrap{padding:9px 0}
@@ -283,17 +277,9 @@
         </div>
       </div>
 
-      <!-- Single Shared Indian-Citizen Confirmation -->
-      <div class="declare" id="declareBox">
-        <label>
-          <input type="checkbox" id="tickCitizenship">
-          <span>I confirm I am an Indian citizen donating from an Indian bank account or card.</span>
-        </label>
-      </div>
-      <div class="warn" id="warnBox">Tick the confirmation box above to unlock payment.</div>
-
       <!-- Unified Direct Razorpay Checkout -->
       <div id="payArea" class="rzp-zone">
+        <p class="agree-note">By contributing, you confirm you are an Indian citizen donating from an Indian bank account or card.</p>
         <button type="button" id="payCtaBtn" class="sub-cta-btn">Contribute ₹5,000 →</button>
         <div class="sub-err" id="payErr" role="alert"></div>
         <details class="terms-box" id="monthlyTerms" hidden>
@@ -503,7 +489,6 @@ function loop() {
   const customInput = $("customAmt");
   const ctaBtn = $("payCtaBtn");
   const errBox = $("payErr");
-  const cit = $("tickCitizenship"), box = $("declareBox"), warn = $("warnBox"), payArea = $("payArea");
 
   const activeAmount = () => {
     if (!isMonthly && customInput.value.trim()) return Math.round(Number(customInput.value));
@@ -556,7 +541,6 @@ function loop() {
   else showTab("tabOnce");
 
   ctaBtn.addEventListener("click", async () => {
-    if (!cit.checked) { warn.style.display = "block"; return; }
     const amt = activeAmount();
     if (!Number.isFinite(amt) || amt < 1000) {
       errBox.textContent = "Minimum contribution is ₹1,000.";
@@ -624,16 +608,6 @@ function loop() {
       resetCta();
     }
   });
-
-  const updateGate = () => {
-    const ok = cit.checked;
-    box.classList.toggle("checked", ok);
-    payArea.style.pointerEvents = ok ? "auto" : "none";
-    payArea.style.opacity = ok ? "1" : "0.35";
-    warn.style.display = ok ? "none" : "block";
-  };
-  cit.addEventListener("change", updateGate);
-  updateGate();
 })();
 
 startPolling();
