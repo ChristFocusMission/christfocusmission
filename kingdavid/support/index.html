@@ -637,6 +637,25 @@ function loop() {
 })();
 
 startPolling();
+(function () {
+  const bv = $("bgWallVideo");
+  if (!bv) return;
+  const segments = [
+    { start: 60, end: 75 },   // 1:00 - 1:15
+    { start: 112, end: 134 }, // 1:52 - 2:14
+  ];
+  let segIdx = 0;
+  bv.addEventListener("loadedmetadata", () => {
+    if (bv.duration > segments[0].start) bv.currentTime = segments[0].start;
+  });
+  bv.addEventListener("timeupdate", () => {
+    const seg = segments[segIdx];
+    if (bv.currentTime >= seg.end || bv.currentTime < seg.start - 1) {
+      segIdx = (segIdx + 1) % segments.length;
+      bv.currentTime = segments[segIdx].start;
+    }
+  });
+})();
 </script>
 </body>
 </html>
