@@ -27,6 +27,10 @@
   html,body{margin:0;padding:0;width:100%;max-width:100vw;overflow-x:clip}
   html{scroll-behavior:smooth}
   body{background:var(--cream);color:var(--ink);font-family:"Nunito",system-ui,sans-serif;font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+  .bg-wall{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:var(--cream)}
+  .bg-wall video{width:100%;height:100%;object-fit:cover;opacity:.22;filter:blur(2px) saturate(1.1);transform:scale(1.03)}
+  .bg-wall::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 20% 20%,rgba(246,246,251,.65),rgba(246,246,251,.82) 70%)}
+  .wrap,.ticker-wrap,footer{position:relative;z-index:1}
   h1,h2,h3,.display{font-family:"Baloo 2",ui-rounded,system-ui,sans-serif;line-height:1.08;margin:0;overflow-wrap:break-word}
   a{color:inherit}
   .wrap{max-width:1080px;width:100%;margin:0 auto;padding:0 20px;box-sizing:border-box}
@@ -202,6 +206,12 @@
 </style>
 </head>
 <body>
+
+<div class="bg-wall" aria-hidden="true">
+  <video autoplay muted loop playsinline preload="metadata" poster="/kingdavid/assets/film-poster.jpg">
+    <source src="/kingdavid/assets/film.mp4" type="video/mp4">
+  </video>
+</div>
 
 <div class="wrap">
   <nav>
