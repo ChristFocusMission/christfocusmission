@@ -37,11 +37,11 @@
 
   /* nav */
   nav{display:flex;align-items:center;justify-content:space-between;padding:12px 0;gap:12px}
-  .brand{display:flex;align-items:center;gap:10px;font-family:"Baloo 2";font-weight:800;font-size:19px;text-decoration:none;min-width:0}
+  .brand{display:flex;align-items:center;gap:10px;font-family:"Baloo 2";font-weight:800;font-size:19px;text-decoration:none;min-width:0;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.45)}
   .brand > span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .brand-mark{width:40px;height:40px;border-radius:11px;background:#fff;display:grid;place-items:center;box-shadow:0 4px 12px -6px rgba(91,91,170,.45);overflow:hidden;flex-shrink:0}
   .brand-mark img{width:36px;height:36px;display:block}
-  .brand small{display:block;font:700 11.5px "Nunito",sans-serif;color:var(--muted);line-height:1.1}
+  .brand small{display:block;font:700 11.5px "Nunito",sans-serif;color:rgba(255,255,255,.82);line-height:1.1}
   .nav-home{font-weight:800;font-size:14.5px;color:var(--ink-2);text-decoration:none;padding:8px 14px;border-radius:999px;background:var(--paper);border:1px solid var(--line);white-space:nowrap;flex-shrink:0;transition:border-color .15s,color .15s}
   .nav-home:hover{border-color:var(--indigo);color:var(--indigo)}
 
@@ -50,10 +50,10 @@
   .main-grid > *{min-width:0}
 
   .eyebrow{display:inline-flex;align-items:center;gap:6px;background:var(--gold-soft);color:var(--ink);font-weight:800;font-size:12px;letter-spacing:.07em;text-transform:uppercase;padding:6px 12px;border-radius:999px}
-  h1{font-size:clamp(34px,5vw,56px);font-weight:800;margin:14px 0 12px;letter-spacing:-.015em}
-  h1 em{font-style:normal;color:var(--teal);position:relative}
-  h1 em::after{content:"";position:absolute;left:0;right:0;bottom:.06em;height:.16em;background:var(--gold-soft);z-index:-1;border-radius:6px}
-  .lead{font-size:17.5px;color:var(--ink-2);margin:0 0 24px;max-width:44ch}
+  h1{font-size:clamp(34px,5vw,56px);font-weight:800;margin:14px 0 12px;letter-spacing:-.015em;color:#fff;text-shadow:0 3px 16px rgba(0,0,0,.45)}
+  h1 em{font-style:normal;color:var(--sun);position:relative}
+  h1 em::after{content:"";position:absolute;left:0;right:0;bottom:.06em;height:.14em;background:rgba(251,193,10,.35);z-index:-1;border-radius:6px}
+  .lead{font-size:17.5px;color:rgba(255,255,255,.92);margin:0 0 24px;max-width:44ch;text-shadow:0 2px 10px rgba(0,0,0,.45)}
 
   /* compact live counter */
   .live{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:var(--r-lg);padding:22px 24px;box-shadow:var(--shadow);border:1px solid rgba(255,255,255,.7);position:relative;overflow:hidden}
@@ -137,8 +137,8 @@
   .ticker em{font-style:normal;color:var(--sun)}
   @keyframes scroll{to{transform:translateX(-50%)}}
 
-  footer{padding:24px 0 32px;color:var(--muted);font-size:13px;text-align:center;line-height:1.7}
-  footer a{color:var(--indigo);font-weight:700;text-decoration:none}
+  footer{padding:24px 0 32px;color:rgba(255,255,255,.85);font-size:13px;text-align:center;line-height:1.7;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+  footer a{color:var(--sun);font-weight:700;text-decoration:none}
   footer a:hover{text-decoration:underline}
 
   /* thank you modal */
