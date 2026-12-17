@@ -103,13 +103,9 @@
   .video-card{background:var(--cream);border:1px solid var(--line);border-radius:var(--r-lg);padding:10px;box-shadow:var(--shadow)}
   .video{position:relative;border-radius:20px;overflow:hidden;background:#161635;aspect-ratio:16/9}
   .video video{width:100%;height:100%;display:block;object-fit:cover}
-  .video-overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:linear-gradient(180deg,rgba(22,22,53,.15) 0%,rgba(22,22,53,.55) 100%);cursor:pointer;border:0;width:100%;padding:20px;color:#fff;transition:background .2s}
-  .video-overlay:hover{background:linear-gradient(180deg,rgba(22,22,53,.1) 0%,rgba(22,22,53,.45) 100%)}
+  .video-overlay{position:absolute;right:12px;bottom:12px;display:inline-flex;align-items:center;gap:6px;background:rgba(22,22,53,.78);backdrop-filter:blur(6px);cursor:pointer;border:1px solid rgba(255,255,255,.25);padding:7px 12px;border-radius:999px;color:#fff;font:800 12.5px/1 "Nunito",sans-serif;transition:background .15s,transform .15s}
+  .video-overlay:hover{background:rgba(35,35,74,.95);transform:translateY(-1px)}
   .video-overlay[hidden]{display:none}
-  .play-btn{width:68px;height:68px;border-radius:50%;background:var(--sun);color:var(--ink);display:grid;place-items:center;box-shadow:0 14px 30px -8px rgba(0,0,0,.55),0 0 0 8px rgba(251,193,10,.25);transition:transform .2s}
-  .video-overlay:hover .play-btn{transform:scale(1.08)}
-  .play-btn svg{width:26px;height:26px;margin-left:3px;fill:currentColor}
-  .video-label{font:800 14px/1 "Nunito",sans-serif;background:rgba(22,22,53,.78);backdrop-filter:blur(6px);padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.2)}
   .video-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 8px 4px;font-size:13.5px;color:var(--ink-2);font-weight:700;flex-wrap:wrap}
   .video-foot a{color:var(--indigo);text-decoration:none;font-weight:800}
   .video-foot a:hover{text-decoration:underline}
@@ -216,14 +212,11 @@
   <div class="wrap two">
     <div class="video-card">
       <div class="video">
-        <video id="storyVideo" preload="metadata" playsinline poster="assets/film-poster.jpg">
+        <video id="storyVideo" autoplay muted loop playsinline preload="metadata" poster="assets/film-poster.jpg">
           <source src="assets/film.mp4" type="video/mp4">
         </video>
-        <button type="button" class="video-overlay" id="videoOverlay" aria-label="Play King David Project film">
-          <span class="play-btn" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-          </span>
-          <span class="video-label">▶ Watch Our Story · 2:58</span>
+        <button type="button" class="video-overlay" id="videoOverlay" aria-label="Watch King David Project film with sound">
+          🔊 Watch with sound
         </button>
       </div>
       <div class="video-foot">
@@ -362,17 +355,23 @@
     try { await navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent.trim()); b.textContent = "Copied"; setTimeout(() => (b.textContent = "Copy"), 1500); } catch (e) {}
   }));
 
-  // Branded play overlay for story film
+  // Silent looping background film with optional sound-on toggle
   const vid = document.getElementById("storyVideo"), ov = document.getElementById("videoOverlay");
   if (vid && ov) {
     ov.addEventListener("click", () => {
       ov.hidden = true;
+      vid.muted = false;
+      vid.loop = false;
       vid.controls = true;
+      vid.currentTime = 0;
       vid.play().catch(() => {});
     });
     vid.addEventListener("ended", () => {
       vid.controls = false;
+      vid.muted = true;
+      vid.loop = true;
       ov.hidden = false;
+      vid.play().catch(() => {});
     });
   }
 </script>
