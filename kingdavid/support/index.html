@@ -234,14 +234,9 @@
           <button type="button" class="amt-pill" data-amount="10000" aria-pressed="false">₹10,000<small>/month</small></button>
         </div>
         <div class="sub-fields">
-          <input type="text" id="subName" class="sub-input" placeholder="Full Name *" autocomplete="name" required>
           <div class="sub-row">
-            <input type="email" id="subEmail" class="sub-input" placeholder="Email *" autocomplete="email" required>
+            <input type="text" id="subName" class="sub-input" placeholder="Your Name *" autocomplete="name" required>
             <input type="tel" id="subPhone" class="sub-input" placeholder="Mobile (10 digits) *" autocomplete="tel" inputmode="numeric" maxlength="14" required>
-          </div>
-          <div class="sub-row">
-            <input type="text" id="subPan" class="sub-input" placeholder="PAN (e.g. ABCDE1234F) *" maxlength="10" style="text-transform:uppercase" required>
-            <input type="text" id="subAddress" class="sub-input" placeholder="Postal Address *" autocomplete="street-address" required>
           </div>
         </div>
       </div>
@@ -273,7 +268,7 @@
             <li>Automatic monthly debit via Razorpay with pre-debit notice &amp; email confirmation.</li>
             <li>Cancel anytime via the Razorpay link or <a href="mailto:admin@christfocusmission.org">admin@christfocusmission.org</a>.</li>
             <li>Non-refundable except debits made in error (refunded within 30 days).</li>
-            <li>Supports King David &amp; trust charitable work. Indian citizens only; PAN &amp; address required.</li>
+            <li>Supports King David &amp; trust charitable work. Indian citizens only.</li>
             <li>Your details are used for receipts &amp; CFM updates (first name may appear on the live ticker). <a href="/privacy/">Privacy Policy</a>.</li>
           </ul>
         </details>
@@ -501,16 +496,10 @@ function loop() {
   subBtn.addEventListener("click", async () => {
     if (!cit.checked) { warn.style.display = "block"; return; }
     const name = ($("subName").value || "").trim();
-    const email = ($("subEmail").value || "").trim();
     const phone = ($("subPhone").value || "").replace(/\D/g, "").slice(-10);
-    const pan = ($("subPan").value || "").trim().toUpperCase().replace(/\s+/g, "");
-    const address = ($("subAddress").value || "").trim();
 
-    if (!name) { subErr.textContent = "Please enter your full name."; $("subName").focus(); return; }
-    if (!email || !email.includes("@")) { subErr.textContent = "Please enter a valid email address."; $("subEmail").focus(); return; }
+    if (!name) { subErr.textContent = "Please enter your name."; $("subName").focus(); return; }
     if (phone.length < 10) { subErr.textContent = "Please enter a valid 10-digit mobile number."; $("subPhone").focus(); return; }
-    if (!/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(pan)) { subErr.textContent = "Please enter a valid 10-character PAN (e.g. ABCDE1234F)."; $("subPan").focus(); return; }
-    if (!address) { subErr.textContent = "Please enter your postal address."; $("subAddress").focus(); return; }
 
     subErr.textContent = "";
     subBtn.disabled = true;
@@ -519,7 +508,7 @@ function loop() {
       const res = await fetch(API_BASE + "/api/subscriptions", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ amount: selectedAmt, name, email, phone, pan, address }),
+        body: JSON.stringify({ amount: selectedAmt, name, phone }),
       });
       const data = await res.json();
       if (!res.ok || !data.subscription_id) throw new Error(data.error || "Could not start subscription");
@@ -530,8 +519,8 @@ function loop() {
         name: "Christ Focus Mission",
         description: "Music for Every Child · ₹" + fmt(selectedAmt) + "/month",
         image: "https://www.christfocusmission.org/kingdavid/assets/cfm-logo.png",
-        prefill: { name, email, contact: "+91" + phone },
-        notes: { name, pan, address, campaign: "Music for Every Child" },
+        prefill: { name, contact: "+91" + phone },
+        notes: { name, phone, campaign: "Music for Every Child" },
         theme: { color: "#5B5BAA" },
         handler: () => {
           resetSubBtn();
