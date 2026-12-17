@@ -5,158 +5,141 @@
 <meta name="theme-color" content="#5B5BAA">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Supporters · Music for Every Child · Christ Focus Mission</title>
-<meta name="description" content="Supporters bringing music to every child. Contribute ₹1,000 or more and watch our community grow live.">
+<title>Support · Music for Every Child · Christ Focus Mission</title>
+<meta name="description" content="Support underprivileged children learning music with Trinity College London certification. Contribute ₹1,000 or more via Razorpay.">
 <meta property="og:title" content="Music for Every Child · King David Project">
 <meta property="og:description" content="Contribute ₹1,000 or more and help bring free music education to underprivileged children.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-  /* ============ CONFIG lives in the <script> at the bottom ============ */
   :root{
-    /* Christ Focus Mission logo colours */
     --indigo:#5B5BAA; --indigo-2:#7373C4; --indigo-deep:#2F2F6B;
     --sun:#FBC10A; --amber:#F7A814; --teal:#1E9AC3; --aqua:#5FC2C3;
     --cream:#F6F6FB; --cream-2:#E8E8F4; --paper:#FFFFFF;
-    --gold:var(--indigo); --gold-2:var(--indigo-2); --gold-soft:#FFF0BF;
-    --ink:#23234A; --ink-2:#4B4B78; --muted:#6C6C92;
-    --rose:var(--amber); --leaf:var(--teal);
-    --line:rgba(35,35,74,.12);
-    --shadow:0 18px 50px -20px rgba(91,91,170,.38);
-    --r-lg:28px; --r-md:18px; --r-sm:12px;
+    --gold-soft:#FFF0BF; --ink:#23234A; --ink-2:#4B4B78; --muted:#6C6C92;
+    --line:rgba(35,35,74,.11);
+    --shadow:0 20px 50px -24px rgba(47,47,107,.32);
+    --r-lg:24px; --r-md:16px; --r-sm:12px;
   }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth;overflow-x:hidden;max-width:100%}
-  body{margin:0;background:var(--cream);color:var(--ink);font-family:"Nunito",system-ui,sans-serif;font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden;max-width:100%}
-  h1,h2,h3,.display{font-family:"Baloo 2",ui-rounded,system-ui,sans-serif;line-height:1.1;margin:0;overflow-wrap:break-word}
+  body{margin:0;background:var(--cream);color:var(--ink);font-family:"Nunito",system-ui,sans-serif;font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden;max-width:100%}
+  h1,h2,h3,.display{font-family:"Baloo 2",ui-rounded,system-ui,sans-serif;line-height:1.08;margin:0;overflow-wrap:break-word}
   a{color:inherit}
-  .wrap{max-width:1120px;width:100%;margin:0 auto;padding:0 20px}
-  .hero>*,.give-grid>*{min-width:0}
-
-  /* demo banner */
-  .demo{background:var(--indigo-deep);color:var(--sun);text-align:center;font-size:14px;padding:8px 16px;font-weight:700}
-  .demo[hidden]{display:none}
+  .wrap{max-width:1080px;width:100%;margin:0 auto;padding:0 20px}
 
   /* nav */
-  nav{display:flex;align-items:center;justify-content:space-between;padding:22px 0}
-  .brand{display:flex;align-items:center;gap:10px;font-family:"Baloo 2";font-weight:800;font-size:20px;text-decoration:none}
-  .brand-mark{width:44px;height:44px;border-radius:12px;background:#fff;display:grid;place-items:center;box-shadow:0 6px 16px -8px rgba(91,91,170,.6);overflow:hidden}
-  .brand-mark img{width:40px;height:40px;display:block}
-  .brand small{display:block;font:700 12px "Nunito",sans-serif;color:var(--muted);letter-spacing:.02em;line-height:1}
-  .nav-cta{background:var(--ink);color:var(--paper);text-decoration:none;font-weight:800;padding:10px 20px;border-radius:999px;font-size:15px;white-space:nowrap;flex-shrink:0;transition:transform .2s}
-  .nav-cta:hover{transform:translateY(-2px)}
-  .nav-right{display:flex;align-items:center;gap:18px}
-  .nav-home{font-weight:800;font-size:15px;color:var(--ink-2);text-decoration:none}
-  .nav-home:hover{color:var(--indigo)}
-  .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--cream);border-radius:999px;padding:5px;margin:0 0 22px}
-  .tab{border:0;background:transparent;border-radius:999px;padding:11px 10px;font:800 15px "Nunito",sans-serif;color:var(--ink-2);cursor:pointer}
-  .tab[aria-selected="true"]{background:var(--paper);color:var(--indigo);box-shadow:0 4px 14px -6px rgba(91,91,170,.5)}
-  .panel[hidden],.rzp-wrap[hidden],.soon[hidden]{display:none}
-  .monthly-perks{list-style:none;padding:0;margin:0 0 20px;display:grid;gap:10px;color:var(--ink-2)}
-  .monthly-perks li::before{content:"♪";color:var(--teal);font-weight:800;margin-right:10px}
-  .amt-label{display:block;font-weight:800;font-size:14px;color:var(--ink-2);margin:0 0 8px}
-  .amt-select{width:100%;font:800 18px "Nunito",sans-serif;color:var(--ink);background:var(--cream);border:2px solid var(--line);border-radius:14px;padding:13px 16px;margin:0 0 16px;cursor:pointer}
-  .amt-select:focus{outline:none;border-color:var(--indigo)}
-  .soon{text-align:center;background:var(--cream);border-radius:14px;padding:16px;font-weight:700;color:var(--ink-2)}
+  nav{display:flex;align-items:center;justify-content:space-between;padding:16px 0;gap:12px}
+  .brand{display:flex;align-items:center;gap:10px;font-family:"Baloo 2";font-weight:800;font-size:19px;text-decoration:none;min-width:0}
+  .brand > span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .brand-mark{width:40px;height:40px;border-radius:11px;background:#fff;display:grid;place-items:center;box-shadow:0 4px 12px -6px rgba(91,91,170,.45);overflow:hidden;flex-shrink:0}
+  .brand-mark img{width:36px;height:36px;display:block}
+  .brand small{display:block;font:700 11.5px "Nunito",sans-serif;color:var(--muted);line-height:1.1}
+  .nav-home{font-weight:800;font-size:14.5px;color:var(--ink-2);text-decoration:none;padding:8px 14px;border-radius:999px;background:var(--paper);border:1px solid var(--line);white-space:nowrap;flex-shrink:0;transition:border-color .15s,color .15s}
+  .nav-home:hover{border-color:var(--indigo);color:var(--indigo)}
 
-  /* hero */
-  .hero{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center;padding:28px 0 64px}
-  .eyebrow{display:inline-flex;align-items:center;gap:8px;background:var(--gold-soft);color:var(--ink-2);font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase;padding:7px 14px;border-radius:999px}
-  .hero h1{font-size:clamp(40px,6vw,72px);font-weight:800;margin:18px 0 18px;letter-spacing:-.01em}
-  .hero h1 em{font-style:normal;color:var(--teal);position:relative;white-space:nowrap}
-  .hero h1 em::after{content:"";position:absolute;left:0;right:0;bottom:.06em;height:.16em;background:var(--gold-soft);z-index:-1;border-radius:6px}
-  .hero p.lead{font-size:20px;color:var(--ink-2);max-width:34ch;margin:0 0 28px}
-  .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:0;cursor:pointer;font:800 18px/1 "Nunito",sans-serif;padding:18px 30px;border-radius:999px;background:linear-gradient(180deg,var(--gold-2),var(--gold));color:#fff;box-shadow:0 14px 30px -12px rgba(91,91,170,.85),inset 0 -3px 0 rgba(0,0,0,.14);transition:transform .2s,box-shadow .2s;text-decoration:none}
-  .btn:hover{transform:translateY(-2px);box-shadow:0 18px 36px -12px rgba(91,91,170,1),inset 0 -3px 0 rgba(0,0,0,.14)}
-  .btn:disabled{opacity:.6;cursor:wait;transform:none}
-  .hero-sub{margin-top:14px;color:var(--muted);font-size:15px}
+  /* main above-the-fold layout */
+  .main-grid{display:grid;grid-template-columns:1fr 1.05fr;gap:40px;align-items:start;padding:12px 0 44px}
+  .main-grid > *{min-width:0}
 
-  /* live card */
-  .live{background:var(--paper);border-radius:var(--r-lg);padding:30px;box-shadow:var(--shadow);border:1px solid var(--line);position:relative;overflow:hidden}
-  .live::before{content:"";position:absolute;inset:-40% -30% auto auto;width:320px;height:320px;background:radial-gradient(circle,rgba(95,194,195,.28),rgba(251,193,10,.10) 45%,transparent 68%);pointer-events:none}
-  .live-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
-  .live-tag{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:13px;letter-spacing:.1em;color:var(--rose)}
-  .dot{width:10px;height:10px;border-radius:50%;background:var(--rose);box-shadow:0 0 0 0 rgba(247,168,20,.6);animation:pulse 1.8s infinite}
-  @keyframes pulse{70%{box-shadow:0 0 0 12px rgba(247,168,20,0)}100%{box-shadow:0 0 0 0 rgba(247,168,20,0)}}
-  .updated{font-size:13px;color:var(--muted)}
-  .count{font-family:"Baloo 2";font-weight:800;font-size:clamp(56px,9vw,92px);line-height:1;letter-spacing:-.02em;margin:8px 0 2px;font-variant-numeric:tabular-nums;transition:color .4s}
-  .count.bump{color:var(--gold)}
-  .count-of{color:var(--ink-2);font-weight:700;font-size:18px}
-  .bar{height:18px;background:var(--cream-2);border-radius:999px;margin:22px 0 10px;overflow:hidden;position:relative}
-  .bar-fill{height:100%;width:0;min-width:18px;border-radius:999px;background:linear-gradient(90deg,var(--aqua),var(--teal) 45%,var(--indigo));position:relative;transition:width 1.4s cubic-bezier(.2,.8,.2,1)}
-  .bar-fill::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);background-size:200% 100%;animation:shine 2.6s linear infinite;border-radius:inherit}
-  @keyframes shine{from{background-position:200% 0}to{background-position:-200% 0}}
-  .bar-meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;font-size:14px;color:var(--muted);font-weight:700}
-  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:22px}
-  .stat{background:var(--cream);border-radius:var(--r-md);padding:13px 14px;min-width:0}
-  .stat b{display:block;font-family:"Baloo 2";font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
-  .stat span{font-size:12.5px;color:var(--ink-2);font-weight:700;line-height:1.25;display:block}
-  .milestone{margin-top:18px;padding:14px 16px;border:2px dashed var(--gold-soft);border-radius:var(--r-md)}
-  .milestone-top{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;font-size:14px;font-weight:800}
-  .milestone-top span:last-child{color:var(--gold)}
-  .mini{height:8px;background:var(--cream-2);border-radius:999px;margin-top:8px;overflow:hidden}
-  .mini i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--sun),var(--amber));border-radius:999px;transition:width 1.2s}
+  .eyebrow{display:inline-flex;align-items:center;gap:6px;background:var(--gold-soft);color:var(--ink);font-weight:800;font-size:12px;letter-spacing:.07em;text-transform:uppercase;padding:6px 12px;border-radius:999px}
+  h1{font-size:clamp(34px,5vw,56px);font-weight:800;margin:14px 0 12px;letter-spacing:-.015em}
+  h1 em{font-style:normal;color:var(--teal);position:relative}
+  h1 em::after{content:"";position:absolute;left:0;right:0;bottom:.06em;height:.16em;background:var(--gold-soft);z-index:-1;border-radius:6px}
+  .lead{font-size:17.5px;color:var(--ink-2);margin:0 0 24px;max-width:44ch}
+
+  /* compact live counter */
+  .live{background:var(--paper);border-radius:var(--r-lg);padding:22px 24px;box-shadow:var(--shadow);border:1px solid var(--line);position:relative;overflow:hidden}
+  .live-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px 10px;margin-bottom:8px}
+  .live-tag{display:inline-flex;align-items:center;gap:7px;font-weight:800;font-size:12px;letter-spacing:.1em;color:var(--amber)}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--amber);animation:pulse 1.8s infinite}
+  @keyframes pulse{70%{box-shadow:0 0 0 10px rgba(247,168,20,0)}100%{box-shadow:0 0 0 0 rgba(247,168,20,0)}}
+  .updated{font-size:12px;color:var(--muted);font-weight:600}
+  .count-row{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .count{font-family:"Baloo 2";font-weight:800;font-size:clamp(44px,6vw,64px);line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;transition:color .4s}
+  .count.bump{color:var(--indigo)}
+  .count-of{color:var(--ink-2);font-weight:700;font-size:15.5px}
+  .bar{height:12px;background:var(--cream-2);border-radius:999px;margin:14px 0 8px;overflow:hidden}
+  .bar-fill{height:100%;width:0;min-width:12px;border-radius:999px;background:linear-gradient(90deg,var(--aqua),var(--teal) 45%,var(--indigo));transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+  .bar-meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;font-size:13px;color:var(--muted);font-weight:700}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+  .stat{background:var(--cream);border-radius:var(--r-sm);padding:11px 14px;min-width:0}
+  .stat b{display:block;font-family:"Baloo 2";font-size:21px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
+  .stat span{font-size:12px;color:var(--ink-2);font-weight:700;display:block}
+
+  /* payment card */
+  .give-card{background:var(--paper);border-radius:var(--r-lg);padding:26px;box-shadow:var(--shadow);border:1px solid var(--line)}
+  .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--cream);border-radius:999px;padding:5px;margin:0 0 20px}
+  .tab{border:0;background:transparent;border-radius:999px;padding:11px 10px;font:800 15px "Nunito",sans-serif;color:var(--ink-2);cursor:pointer;transition:all .15s}
+  .tab[aria-selected="true"]{background:var(--paper);color:var(--indigo);box-shadow:0 4px 14px -6px rgba(91,91,170,.45)}
+  .panel[hidden],.rzp-wrap[hidden]{display:none}
+
+  .card-hint{margin:0 0 14px;font-size:14.5px;color:var(--ink-2)}
+
+  /* monthly amount pills */
+  .amt-label{display:block;font-weight:800;font-size:13.5px;color:var(--ink-2);margin:0 0 8px}
+  .amt-pills{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 16px}
+  .amt-pill{border:2px solid var(--line);background:var(--cream);border-radius:var(--r-sm);padding:11px 4px;font:800 15px "Nunito",sans-serif;color:var(--ink);cursor:pointer;transition:all .15s;text-align:center}
+  .amt-pill:hover{border-color:var(--indigo-2)}
+  .amt-pill[aria-pressed="true"]{border-color:var(--indigo);background:#ECECF9;color:var(--indigo-deep);box-shadow:0 4px 12px -6px rgba(91,91,170,.5)}
+  .amt-pill small{display:block;font-size:11px;font-weight:700;color:var(--muted)}
+  .amt-pill[aria-pressed="true"] small{color:var(--indigo)}
+
+  /* citizenship declaration */
+  .declare{background:var(--cream);border:1.5px solid var(--line);border-radius:var(--r-sm);padding:12px 14px;margin:0 0 14px;transition:border-color .15s}
+  .declare.checked{border-color:var(--indigo);background:#F8F8FE}
+  .declare label{display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:13.5px;line-height:1.45;color:var(--ink);font-weight:700}
+  .declare input{width:18px;height:18px;margin-top:2px;accent-color:var(--indigo);flex-shrink:0;cursor:pointer}
+  .warn{display:none;color:var(--indigo);font-size:12.5px;font-weight:700;margin:-4px 0 12px;text-align:center}
+
+  /* razorpay button wrapper */
+  .rzp-zone{transition:opacity .2s}
+  .rzp-wrap{display:flex;justify-content:center;min-height:48px;margin:4px 0}
+  .rzp-wrap form{margin:0;padding:0;border:0;box-shadow:none;background:transparent}
+  .alt-link{display:block;text-align:center;font-size:12.5px;color:var(--muted);margin-top:8px;text-decoration:underline;text-underline-offset:3px}
+  .alt-link:hover{color:var(--indigo)}
+
+  /* compact monthly terms */
+  .terms-box{margin:14px 0 0;font-size:12.5px;color:var(--muted);line-height:1.5;background:var(--cream);border-radius:var(--r-sm);padding:10px 12px}
+  .terms-box summary{cursor:pointer;font-weight:800;color:var(--ink-2);list-style:none;display:flex;align-items:center;justify-content:space-between}
+  .terms-box summary::-webkit-details-marker{display:none}
+  .terms-box summary::after{content:"▾";font-size:13px;color:var(--indigo)}
+  .terms-box[open] summary::after{content:"▴"}
+  .terms-box ul{margin:8px 0 0;padding-left:16px;display:grid;gap:4px}
+  .terms-box a{color:var(--indigo);font-weight:700}
+
+  .card-foot{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);text-align:center;line-height:1.55}
+  .card-foot b{color:var(--ink-2)}
 
   /* ticker */
-  .ticker-wrap{background:var(--indigo-deep);color:var(--cream);overflow:hidden;padding:14px 0;position:relative}
-  .ticker-wrap::before,.ticker-wrap::after{content:"";position:absolute;top:0;bottom:0;width:60px;z-index:2}
+  .ticker-wrap{background:var(--indigo-deep);color:var(--cream);overflow:hidden;padding:12px 0;position:relative}
+  .ticker-wrap::before,.ticker-wrap::after{content:"";position:absolute;top:0;bottom:0;width:48px;z-index:2;pointer-events:none}
   .ticker-wrap::before{left:0;background:linear-gradient(90deg,var(--indigo-deep),transparent)}
   .ticker-wrap::after{right:0;background:linear-gradient(-90deg,var(--indigo-deep),transparent)}
-  .ticker{display:flex;gap:44px;white-space:nowrap;width:max-content;animation:scroll 40s linear infinite;font-weight:700;font-size:15px}
-  .ticker span::before{content:"♪";color:var(--sun);margin-right:10px}
+  .ticker{display:flex;gap:40px;white-space:nowrap;width:max-content;animation:scroll 40s linear infinite;font-weight:700;font-size:14.5px}
+  .ticker span::before{content:"♪";color:var(--sun);margin-right:8px}
   .ticker em{font-style:normal;color:var(--sun)}
   @keyframes scroll{to{transform:translateX(-50%)}}
 
-  /* contribute */
-  section.give{padding:80px 0}
-  .give-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:48px;align-items:start}
-  .give h2{font-size:clamp(34px,4.5vw,50px);font-weight:800;margin-bottom:16px}
-  .give p{color:var(--ink-2)}
-  .promise{list-style:none;padding:0;margin:26px 0 0;display:grid;gap:14px}
-  .promise li{display:flex;gap:14px;align-items:flex-start;font-weight:700}
-  .promise li i{flex:none;width:32px;height:32px;border-radius:50%;background:var(--gold-soft);display:grid;place-items:center;font-style:normal;color:var(--gold)}
-  form{background:var(--paper);border-radius:var(--r-lg);padding:30px;box-shadow:var(--shadow);border:1px solid var(--line)}
-  .label{font-weight:800;font-size:14px;margin:0 0 10px;display:block}
-  .chips{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-  .chip{border:2px solid var(--line);background:var(--cream);border-radius:var(--r-sm);padding:14px 4px;font:800 17px "Nunito";cursor:pointer;color:var(--ink);transition:all .15s}
-  .chip:hover{border-color:var(--gold-2)}
-  .chip[aria-pressed="true"]{border-color:var(--gold);background:var(--gold-soft)}
-  .custom{position:relative;margin-top:12px}
-  .custom::before{content:"₹";position:absolute;left:16px;top:50%;transform:translateY(-50%);font-weight:800;color:var(--ink-2)}
-  input[type=text],input[type=email],input[type=tel],input[type=number]{width:100%;border:2px solid var(--line);background:var(--cream);border-radius:var(--r-sm);padding:14px 16px;font:600 16px "Nunito";color:var(--ink);outline:none;transition:border-color .15s}
-  .custom input{padding-left:34px}
-  input:focus{border-color:var(--gold)}
-  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
-  .field{margin-top:18px}
-  .check{display:flex;gap:10px;align-items:flex-start;margin-top:16px;font-size:14px;color:var(--ink-2);cursor:pointer}
-  .check input{width:18px;height:18px;accent-color:var(--gold);margin-top:3px}
-  .err{color:#B3402A;font-weight:700;font-size:14px;min-height:22px;margin-top:12px}
-  form .btn,.give-card .btn{width:100%;margin-top:6px}
-  .give-card{background:var(--paper);border-radius:var(--r-lg);padding:30px;box-shadow:var(--shadow);border:1px solid var(--line)}
-  .steps{margin:0 0 22px;padding-left:22px;display:grid;gap:12px;color:var(--ink-2)}
-  .steps b{color:var(--ink)}
-  .rzp-wrap{display:flex;justify-content:center;min-height:56px;margin:6px 0 4px;transform:scale(1.15);transform-origin:center top}
-  .rzp-wrap form{margin:0;padding:0;border:0;box-shadow:none;background:transparent;border-radius:0}
-  .alt-link{display:block;text-align:center;font-size:13px;color:var(--ink-2);margin-top:18px;text-decoration:underline;text-underline-offset:3px}
-  .secure{text-align:center;font-size:13px;color:var(--muted);margin-top:12px}
-
-  footer{border-top:1px solid var(--line);padding:30px 0;color:var(--muted);font-size:14px;text-align:center}
+  footer{padding:24px 0 32px;color:var(--muted);font-size:13px;text-align:center;line-height:1.7}
+  footer a{color:var(--indigo);font-weight:700;text-decoration:none}
+  footer a:hover{text-decoration:underline}
 
   /* thank you modal */
   .modal{position:fixed;inset:0;background:rgba(35,35,74,.55);display:none;place-items:center;padding:20px;z-index:50;backdrop-filter:blur(4px)}
   .modal.open{display:grid}
-  .modal-card{background:var(--paper);border-radius:var(--r-lg);padding:38px 30px;max-width:440px;width:100%;text-align:center;animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
-  @keyframes pop{from{transform:scale(.8);opacity:0}}
-  .modal-card .badge{font-family:"Baloo 2";font-weight:800;font-size:54px;color:var(--gold);line-height:1;margin:10px 0}
-  .modal-card h3{font-size:28px}
+  .modal-card{background:var(--paper);border-radius:var(--r-lg);padding:34px 26px;max-width:420px;width:100%;text-align:center;animation:pop .4s cubic-bezier(.2,1.4,.4,1)}
+  @keyframes pop{from{transform:scale(.85);opacity:0}}
+  .modal-card .badge{font-family:"Baloo 2";font-weight:800;font-size:50px;color:var(--indigo);line-height:1;margin:8px 0}
+  .modal-card h3{font-size:26px}
   .modal-card p{color:var(--ink-2)}
-  .share{display:flex;gap:10px;justify-content:center;margin-top:22px;flex-wrap:wrap}
-  .share a,.share button{font:800 15px "Nunito";padding:12px 18px;border-radius:999px;text-decoration:none;border:2px solid var(--line);background:var(--cream);color:var(--ink);cursor:pointer}
+  .share{display:flex;gap:10px;justify-content:center;margin-top:20px;flex-wrap:wrap}
+  .share a,.share button{font:800 14.5px "Nunito";padding:11px 16px;border-radius:999px;text-decoration:none;border:2px solid var(--line);background:var(--cream);color:var(--ink);cursor:pointer}
   .share a.wa{background:#25D366;border-color:#25D366;color:#fff}
 
   /* toast */
-  .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,calc(100% + 60px));visibility:hidden;background:var(--ink);color:var(--cream);padding:14px 22px;border-radius:999px;font-weight:700;font-size:15px;box-shadow:var(--shadow);transition:transform .45s cubic-bezier(.2,1.2,.4,1);z-index:40;max-width:calc(100% - 32px);text-align:center}
+  .toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,calc(100% + 60px));visibility:hidden;background:var(--ink);color:var(--cream);padding:12px 20px;border-radius:999px;font-weight:700;font-size:14.5px;box-shadow:var(--shadow);transition:transform .4s cubic-bezier(.2,1.2,.4,1);z-index:40;max-width:calc(100% - 32px);text-align:center}
   .toast.show{transform:translate(-50%,0);visibility:visible}
   .toast b{color:var(--sun)}
 
@@ -164,38 +147,16 @@
 
   @media (max-width:880px){
     .wrap{padding:0 16px}
-    nav{padding:14px 0;gap:10px}
-    .brand{font-size:16px;gap:8px;min-width:0}
-    .brand > span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    .brand-mark{width:36px;height:36px;flex-shrink:0}
+    .main-grid{grid-template-columns:1fr;gap:22px;padding:6px 0 32px}
+    .brand{font-size:16.5px}
+    .brand-mark{width:36px;height:36px}
     .brand-mark img{width:32px;height:32px}
     .brand small{display:none}
-    .nav-right{gap:10px;flex-shrink:0}
-    .nav-home{font-size:14px;white-space:nowrap}
-    .nav-cta{padding:9px 15px;font-size:13.5px;white-space:nowrap}
-    .hero,.give-grid{grid-template-columns:1fr}
-    .hero{padding:12px 0 44px;gap:28px}
-    .hero h1{font-size:clamp(32px,9vw,48px)}
-    .hero h1 em{white-space:normal}
-    .hero p.lead{font-size:17px;margin-bottom:20px}
-    .btn{padding:15px 24px;font-size:16px}
-    .chips{grid-template-columns:repeat(2,1fr)}
-    .stats{grid-template-columns:1fr 1fr}
-    .stats .stat:first-child{grid-column:1/-1}
-    .row{grid-template-columns:1fr}
-    .live,form,.give-card{padding:20px 16px}
-    .live-head{flex-wrap:wrap;gap:4px 10px}
-    .count-of{font-size:16px}
-    .rzp-wrap{transform:none}
-    section.give{padding:48px 0}
-  }
-  @media (max-width:520px){
-    .nav-home{display:none}
-    .brand{font-size:15px}
-    .nav-cta{padding:8px 14px;font-size:13px}
-    .hero .btn{width:100%}
-    .tab{font-size:14px;padding:10px 8px}
-    footer{padding:24px 0;font-size:13px;line-height:1.6}
+    h1{font-size:clamp(30px,8.5vw,44px);margin:10px 0 8px}
+    .lead{font-size:15.5px;margin-bottom:16px}
+    .live,.give-card{padding:18px 16px}
+    .amt-pills{grid-template-columns:repeat(2,1fr)}
+    .tab{font-size:14.5px;padding:10px 8px}
   }
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -210,154 +171,126 @@
       </span>
       <span>Music for Every Child<small>Christ Focus Mission</small></span>
     </a>
-    <div class="nav-right"><a class="nav-home" href="/kingdavid/">Home</a><a class="nav-cta pay-link" href="#give">Support now</a></div>
+    <a class="nav-home" href="/kingdavid/">← Story</a>
   </nav>
 
-  <header class="hero">
+  <main class="main-grid">
+    <!-- Left: Mission + Compact Live Counter -->
     <div>
-      <span class="eyebrow">♪ Empowering 1000 Young Dreams</span>
+      <span class="eyebrow">♪ King David Project</span>
       <h1>Music for <em>every child.</em></h1>
-      <p class="lead">Join our community of supporters giving free music education to underprivileged children.</p>
-      <p style="color:var(--ink-2);font-size:16px;margin:-14px 0 24px;">Every contribution directly funds lessons, instruments, and Trinity College London examinations for children who need it most.</p>
-      <a class="btn pay-link" href="#give" id="heroBtn">Become a supporter</a>
-      <div class="hero-sub">Secure payment via Razorpay · Indian citizens & accounts only</div>
+      <p class="lead">Every ₹1,000+ contribution funds free music lessons, instruments, and Trinity College London exams for underprivileged children.</p>
+
+      <aside class="live" aria-live="polite">
+        <div class="live-head">
+          <span class="live-tag"><span class="dot"></span>LIVE SUPPORTERS</span>
+          <span class="updated" id="updated">connecting…</span>
+        </div>
+        <div class="count-row">
+          <div class="count" id="count">0</div>
+          <div class="count-of" id="countLabel">of 1,00,000 goal</div>
+        </div>
+        <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="bar">
+          <div class="bar-fill" id="barFill"></div>
+        </div>
+        <div class="bar-meta"><span id="pct">0%</span><span id="left">1,00,000 to go</span></div>
+        <div class="stats">
+          <div class="stat"><b id="raised">₹0</b><span>total raised</span></div>
+          <div class="stat"><b id="subscribers">0</b><span>monthly subscribers</span></div>
+        </div>
+      </aside>
     </div>
 
-    <div class="live" aria-live="polite">
-      <div class="live-head">
-        <span class="live-tag"><span class="dot"></span>LIVE COUNTER</span>
-        <span class="updated" id="updated">connecting…</span>
-      </div>
-      <div class="count" id="count">0</div>
-      <div class="count-of" id="countLabel">supporters are helping children learn music. Our goal: 1,00,000 supporters.</div>
-      <div class="bar" role="progressbar" aria-label="Progress to goal" aria-valuemin="0" aria-valuemax="100" id="bar"><div class="bar-fill" id="barFill"></div></div>
-      <div class="bar-meta"><span id="pct">0%</span><span id="left">Our goal: 1,00,000 supporters</span></div>
-      <div class="stats">
-        <div class="stat"><b id="raised">₹0</b><span>raised of ₹10 crore</span></div>
-        <div class="stat"><b id="subscribers">0</b><span>monthly subscribers</span></div>
-        <div class="stat"><b id="contribs">0</b><span>contributions</span></div>
-      </div>
-      <div class="milestone">
-        <div class="milestone-top"><span id="msLabel">Next milestone: 100</span><span id="msLeft">100 to go</span></div>
-        <div class="mini"><i id="msBar"></i></div>
-      </div>
-    </div>
-  </header>
-</div>
-
-<div class="ticker-wrap" aria-label="Recent supporters">
-  <div class="ticker" id="ticker"><span>Be the first name on this wall</span></div>
-</div>
-
-<section class="give" id="give">
-  <div class="wrap give-grid">
-    <div>
-      <h2>Add your voice.</h2>
-      <p>Contribute ₹1,000 or more. The moment your payment goes through, the counter above moves by one — for everyone watching this page.</p>
-      <ul class="promise">
-        <li><i>1</i><span>Every contribution of ₹1,000+ counts you as a supporter.</span></li>
-        <li><i>2</i><span>Give once or every month — you're counted as one supporter, and every gift adds to the total raised.</span></li>
-        <li><i>3</i><span>Razorpay emails you a payment confirmation right after payment.</span></li>
-      </ul>
-    </div>
-
-    <div class="give-card">
+    <!-- Right: Streamlined Payment Card -->
+    <section class="give-card" id="give" aria-label="Contribute">
       <div class="tabs" role="tablist" aria-label="How would you like to give?">
         <button class="tab" role="tab" id="tabOnce" aria-selected="true" aria-controls="panelOnce">Give once</button>
         <button class="tab" role="tab" id="tabMonthly" aria-selected="false" aria-controls="panelMonthly">Give monthly</button>
       </div>
 
+      <!-- One-Time Panel -->
       <div class="panel" id="panelOnce" role="tabpanel" aria-labelledby="tabOnce">
-        <p style="margin:0 0 14px;font-size:14.5px;color:var(--ink-2);">Tick the confirmation below and tap <b>Contribute Now</b> to pay securely by UPI, card, or netbanking.</p>
-
-        <!-- Donor Declarations (One-Time) -->
-        <div style="margin:16px 0 14px;">
-          <div style="background:var(--cream);border:1px solid var(--line);border-radius:var(--r-sm);padding:12px 14px;margin-bottom:10px;">
-            <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:13.5px;line-height:1.45;color:var(--ink);font-weight:600;">
-              <input type="checkbox" id="tickCitizenshipOnce" class="tick-citizenship" style="margin-top:3px;transform:scale(1.2);accent-color:var(--indigo);">
-              <span>I confirm I am an Indian citizen donating from an Indian bank account or card. We cannot accept foreign contributions.</span>
-            </label>
-          </div>
-        </div>
-
-        <div class="citizenship-warn" id="warnOnce" style="display:none;background:#FDE8E8;color:#C81E1E;border-radius:8px;padding:10px 14px;font-size:13px;font-weight:700;margin-bottom:12px;text-align:center;">
-          Please tick the box above to proceed with your contribution.
-        </div>
-
-        <div class="rzp-wrap" id="rzpWrap">
-          <!-- Razorpay Payment Button (one-time) -->
-          <form><script src="https://checkout.razorpay.com/v1/payment-button.js" data-payment_button_id="pl_TlUkhL8KNEA7Vv" async></script></form>
-        </div>
-        <a class="alt-link pay-link" id="payBtn" data-direct href="#give">Button not showing? Pay on Razorpay's secure page →</a>
+        <p class="card-hint">Contribute <b>₹1,000 or more</b> via UPI, card, or netbanking. The live counter updates within seconds.</p>
       </div>
 
+      <!-- Monthly Panel -->
       <div class="panel" id="panelMonthly" role="tabpanel" aria-labelledby="tabMonthly" hidden>
-        <label class="amt-label" for="subAmount">Choose your monthly gift (12 monthly gifts)</label>
-        <select class="amt-select" id="subAmount">
-          <option value="1000">₹1,000 a month</option>
-          <option value="2000">₹2,000 a month</option>
-          <option value="5000" selected>₹5,000 a month</option>
-          <option value="10000">₹10,000 a month</option>
-        </select>
-
-        <!-- Donor Declarations (Monthly) -->
-        <div style="margin:16px 0 14px;">
-          <div style="background:var(--cream);border:1px solid var(--line);border-radius:var(--r-sm);padding:12px 14px;margin-bottom:10px;">
-            <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:13.5px;line-height:1.45;color:var(--ink);font-weight:600;">
-              <input type="checkbox" id="tickCitizenshipMonthly" class="tick-citizenship" style="margin-top:3px;transform:scale(1.2);accent-color:var(--indigo);">
-              <span>I confirm I am an Indian citizen donating from an Indian bank account or card. We cannot accept foreign contributions.</span>
-            </label>
-          </div>
+        <span class="amt-label">Choose monthly amount (12 months · cancel anytime)</span>
+        <div class="amt-pills" role="group" aria-label="Monthly contribution amount">
+          <button type="button" class="amt-pill" data-amount="1000" aria-pressed="false">₹1,000<small>/month</small></button>
+          <button type="button" class="amt-pill" data-amount="2000" aria-pressed="false">₹2,000<small>/month</small></button>
+          <button type="button" class="amt-pill" data-amount="5000" aria-pressed="true">₹5,000<small>/month</small></button>
+          <button type="button" class="amt-pill" data-amount="10000" aria-pressed="false">₹10,000<small>/month</small></button>
         </div>
+      </div>
 
-        <div class="citizenship-warn" id="warnMonthly" style="display:none;background:#FDE8E8;color:#C81E1E;border-radius:8px;padding:10px 14px;font-size:13px;font-weight:700;margin-bottom:12px;text-align:center;">
-          Please tick the box above to proceed with your contribution.
-        </div>
+      <!-- Single Shared Indian-Citizen Confirmation -->
+      <div class="declare" id="declareBox">
+        <label>
+          <input type="checkbox" id="tickCitizenship">
+          <span>I confirm I am an Indian citizen donating from an Indian bank account or card.</span>
+        </label>
+      </div>
+      <div class="warn" id="warnBox">Tick the confirmation box above to unlock payment.</div>
 
-        <div class="pledge-terms" style="background:var(--cream);border:1px solid var(--line);border-radius:var(--r-sm);padding:16px;margin:0 0 18px;font-size:13.5px;color:var(--ink-2);line-height:1.55;">
-          <b style="color:var(--ink);display:block;margin-bottom:6px;font-size:14px;">Monthly pledge terms</b>
-          <ul style="margin:0;padding-left:18px;display:grid;gap:6px;">
-            <li>Automatic debit through Razorpay, with a notice before each debit and a receipt after.</li>
-            <li>Cancel anytime using the receipt link or by emailing <a href="mailto:admin@christfocusmission.org" style="color:var(--indigo);font-weight:700;">admin@christfocusmission.org</a>.</li>
-            <li>No refunds, except for debits made in error, which are refunded within 30 days.</li>
-            <li>Funds support King David and other charitable work of the trust.</li>
-            <li>Donations are not currently eligible for 80G deduction. Indian citizens only. PAN and address required.</li>
-            <li><em>Privacy:</em> Your details are used only for receipts and updates from CFM (your first name may appear on the live supporter ticker). See our <a href="/privacy/" style="color:var(--indigo);font-weight:700;">Privacy Policy</a>.</li>
-          </ul>
+      <!-- Razorpay Buttons (One-Time) -->
+      <div id="oncePayArea" class="rzp-zone">
+        <div class="rzp-wrap" id="rzpWrap">
+          <form><script src="https://checkout.razorpay.com/v1/payment-button.js" data-payment_button_id="pl_TlUkhL8KNEA7Vv" async></script></form>
         </div>
+        <a class="alt-link pay-link" id="payBtn" data-direct href="#give">Button not loading? Pay on Razorpay's secure page →</a>
+      </div>
+
+      <!-- Razorpay Buttons (Monthly) -->
+      <div id="monthlyPayArea" class="rzp-zone" hidden>
         <div id="subWrap">
-          <!-- One Razorpay Subscription Button per amount; the dropdown shows the matching one -->
           <div class="rzp-wrap sub-btn" data-amount="1000" hidden><form><script src="https://cdn.razorpay.com/static/widget/subscription-button.js" data-subscription_button_id="pl_TnRQk50Klw1Whp" data-button_theme="brand-color" async></script></form></div>
           <div class="rzp-wrap sub-btn" data-amount="2000" hidden><form><script src="https://cdn.razorpay.com/static/widget/subscription-button.js" data-subscription_button_id="pl_TnRT0RFbQTZUgc" data-button_theme="brand-color" async></script></form></div>
           <div class="rzp-wrap sub-btn" data-amount="5000"><form><script src="https://cdn.razorpay.com/static/widget/subscription-button.js" data-subscription_button_id="pl_TnRVLvTXWyxS3n" data-button_theme="brand-color" async></script></form></div>
           <div class="rzp-wrap sub-btn" data-amount="10000" hidden><form><script src="https://cdn.razorpay.com/static/widget/subscription-button.js" data-subscription_button_id="pl_TnRXZUvDDr1Dwz" data-button_theme="brand-color" async></script></form></div>
         </div>
-        <div class="soon" id="subSoon" hidden>Monthly giving opens very soon. Meanwhile, you can give once.</div>
+        <details class="terms-box">
+          <summary>Monthly pledge terms &amp; privacy</summary>
+          <ul>
+            <li>Automatic monthly debit via Razorpay with pre-debit notice &amp; email confirmation.</li>
+            <li>Cancel anytime via the Razorpay link or <a href="mailto:admin@christfocusmission.org">admin@christfocusmission.org</a>.</li>
+            <li>Non-refundable except debits made in error (refunded within 30 days).</li>
+            <li>Supports King David &amp; trust charitable work. Indian citizens only; PAN &amp; address required.</li>
+            <li>Your details are used for receipts &amp; CFM updates (first name may appear on the live ticker). <a href="/privacy/">Privacy Policy</a>.</li>
+          </ul>
+        </details>
       </div>
 
-      <div style="background:#FFF0BF;border-radius:12px;padding:14px 16px;font-size:13px;color:var(--ink);font-weight:600;margin-top:16px;line-height:1.55;">
-        Christ Focus Mission is a public charitable trust registered by trust deed (PAN AADTC2907R). Its application for income-tax registration is in progress. Donations are not currently eligible for 80G deduction.
+      <div class="card-foot">
+        🔒 Secured by <b>Razorpay</b> · Indian citizens &amp; bank accounts only<br>
+        Christ Focus Mission (PAN <b>AADTC2907R</b>) · Donations are not currently eligible for 80G deduction.
       </div>
-      <div style="font-size:12.5px;color:var(--muted);margin-top:10px;font-weight:600;text-align:center;">
-        🇮🇳 Donations are accepted only from Indian citizens using Indian bank accounts or cards. We cannot accept foreign contributions.
-      </div>
-      <div class="err" id="err" role="alert"></div>
-      <div class="secure">🔒 Payments processed securely by Razorpay</div>
-    </div>
+    </section>
+  </main>
+</div>
+
+<div class="ticker-wrap" aria-label="Recent supporters">
+  <div class="ticker" id="ticker">
+    <span>Be the <em>first name</em> on this wall</span>
+    <span>Every contribution of <em>₹1,000+</em> counts</span>
+    <span>Music for Every Child · <em>King David Project</em></span>
   </div>
-</section>
+</div>
 
 <footer>
-  <div class="wrap">Music for Every Child · Christ Focus Mission · <a href="/kingdavid/">Home</a> · Trust PAN: AADTC2907R · CSR-1: CSR00082712 · <a href="/privacy/">Privacy Policy</a> · <a href="/terms/">Terms</a> · <a href="/refund/">Refund &amp; Cancellation</a> · <a href="/contact/">Contact</a></div>
+  <div class="wrap">
+    Christ Focus Mission · <a href="/kingdavid/">Home</a> · PAN: AADTC2907R · CSR-1: CSR00082712 ·
+    <a href="/privacy/">Privacy Policy</a> · <a href="/terms/">Terms</a> · <a href="/refund/">Refund &amp; Cancellation</a> · <a href="/contact/">Contact</a>
+  </div>
 </footer>
 
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="tyTitle">
   <div class="modal-card">
-    <div style="font-size:42px">🎶</div>
+    <div style="font-size:40px">🎶</div>
     <h3 id="tyTitle">Thank you, <span id="tyName">friend</span>!</h3>
-    <p>You're now part of the movement. The count is</p>
-    <div class="badge" id="tyNum">#1</div>
-    <p id="tyNote">Invite your friends to join in bringing music to every child.</p>
+    <p>You're now part of the movement.</p>
+    <div class="badge" id="tyNum">♥</div>
+    <p id="tyNote">Your contribution is confirmed. Watch the counter — it updates within a few seconds.</p>
     <div class="share">
       <a class="wa" id="waShare" target="_blank" rel="noopener">Share on WhatsApp</a>
       <button type="button" id="copyLink">Copy link</button>
@@ -370,26 +303,21 @@
 <canvas id="confetti"></canvas>
 
 <script>
-if (/\/(support\.html|index\.html)$/.test(location.pathname)) history.replaceState(null, "", "/kingdavid/support/" + location.search + location.hash);
-/* ======================== SETTINGS ======================== */
+try { if (/\/(support\.html|index\.html)$/.test(location.pathname)) history.replaceState(null, "", "/kingdavid/support/" + location.search + location.hash); } catch (_) {}
 const API_BASE = "https://kdv-supporters.christfocusmission.workers.dev";
 const RAZORPAY_PAGE_URL = "https://rzp.io/rzp/WEeH9ljU";
 const GOAL = 100000;
-const GOAL_AMOUNT_INR = 100000000; // ₹10 crore
-const MIN_AMOUNT = 1000;
 const POLL_MS = 8000;
-/* ========================================================== */
 
 const $ = (id) => document.getElementById(id);
 const fmt = (n) => Math.round(n).toLocaleString("en-IN");
 
-let shown = { supporters: 0, subscribers: 0, contributions: 0, amount_inr: 0 };
-let latest = null;
+let shown = { supporters: 0, subscribers: 0, amount_inr: 0 };
 let firstLoad = true;
 let lastSeenRecentAt = 0;
 
-/* ---------- animated number ---------- */
 function animate(el, from, to, ms, prefix = "") {
+  if (!el) return;
   if (from === to) { el.textContent = prefix + fmt(to); return; }
   const start = performance.now();
   const step = (t) => {
@@ -401,56 +329,43 @@ function animate(el, from, to, ms, prefix = "") {
   requestAnimationFrame(step);
 }
 
-const MILESTONES = [100, 500, 1000, 2500, 5000, 10000, 25000, 50000, 75000, 100000];
-
 function render(s) {
   const prev = shown;
-  const ms = firstLoad ? 1800 : 1200;
+  const ms = firstLoad ? 1400 : 1000;
   const subs = s.subscribers || 0;
   animate($("count"), prev.supporters, s.supporters, ms);
   animate($("subscribers"), prev.subscribers, subs, ms);
-  animate($("contribs"), prev.contributions, s.contributions, ms);
   animate($("raised"), prev.amount_inr, s.amount_inr, ms, "₹");
-  $("countLabel").textContent = "supporters are helping children learn music. Our goal: " + fmt(GOAL) + " supporters.";
+  $("countLabel").textContent = (s.supporters === 1 ? "supporter" : "supporters") + " · Goal: " + fmt(GOAL);
 
   const pct = Math.min(100, (s.supporters / GOAL) * 100);
   $("barFill").style.width = pct + "%";
   $("bar").setAttribute("aria-valuenow", pct.toFixed(2));
   $("pct").textContent = pct > 0 && pct < 0.01 ? "<0.01%" : (pct < 1 ? pct.toFixed(2) : pct.toFixed(1)) + "%";
-  $("left").textContent = s.supporters >= GOAL ? "Goal reached! 🎉" : "Our goal: " + fmt(GOAL) + " supporters (" + fmt(GOAL - s.supporters) + " to go)";
+  $("left").textContent = s.supporters >= GOAL ? "Goal reached! 🎉" : fmt(GOAL - s.supporters) + " to go";
 
-  const next = MILESTONES.find((m) => m > s.supporters) || GOAL;
-  const prevM = [...MILESTONES].reverse().find((m) => m <= s.supporters) || 0;
-  $("msLabel").textContent = "Next milestone: " + fmt(next);
-  $("msLeft").textContent = s.supporters >= GOAL ? "Done!" : fmt(next - s.supporters) + " to go";
-  $("msBar").style.width = Math.min(100, ((s.supporters - prevM) / (next - prevM)) * 100) + "%";
-
-  $("heroBtn").textContent = "Become a supporter";
-
-  // celebrate growth seen by this visitor
   if (!firstLoad && s.supporters > prev.supporters) {
     $("count").classList.add("bump");
     setTimeout(() => $("count").classList.remove("bump"), 1200);
     const newest = (s.recent || []).find((r) => r.at > lastSeenRecentAt);
-    const who = newest ? newest.name + (newest.city ? " from " + newest.city : "") : "Someone";
+    const who = newest ? newest.name : "Someone";
     const diff = s.supporters - prev.supporters;
     toast(diff > 1 ? `<b>${diff} new supporters</b> just joined!` : `<b>${escapeHtml(who)}</b> just became supporter #${fmt(s.supporters)} 🎶`);
     burst(60);
-    if (MILESTONES.some((m) => prev.supporters < m && s.supporters >= m)) burst(220);
   }
   if (s.recent && s.recent[0]) lastSeenRecentAt = Math.max(lastSeenRecentAt, s.recent[0].at);
 
   renderTicker(s.recent || []);
-  shown = { supporters: s.supporters, subscribers: subs, contributions: s.contributions, amount_inr: s.amount_inr };
+  shown = { supporters: s.supporters, subscribers: subs, amount_inr: s.amount_inr };
   firstLoad = false;
 }
 
 function renderTicker(list) {
   if (!list.length) return;
   const items = list.map((r) =>
-    `<span><em>${escapeHtml(r.name)}</em>${r.city ? " from " + escapeHtml(r.city) : ""} joined ${ago(r.at)}</span>`
+    `<span><em>${escapeHtml(r.name)}</em> joined ${ago(r.at)}</span>`
   ).join("");
-  $("ticker").innerHTML = items + items; // doubled for seamless loop
+  $("ticker").innerHTML = items + items;
 }
 
 function ago(sec) {
@@ -465,14 +380,12 @@ function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
-/* ---------- polling ---------- */
 async function poll() {
   try {
     const s = await (await fetch(API_BASE + "/api/stats", { cache: "no-store" })).json();
     if (typeof s.supporters !== "number") throw new Error("bad");
-    latest = s;
     render(s);
-    $("updated").textContent = "updated " + new Date().toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", second: "2-digit" });
+    $("updated").textContent = "updated " + new Date().toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
   } catch (e) {
     $("updated").textContent = "reconnecting…";
   }
@@ -481,31 +394,18 @@ let timer;
 function startPolling() { clearInterval(timer); poll(); timer = setInterval(poll, POLL_MS); }
 document.addEventListener("visibilitychange", () => document.hidden ? clearInterval(timer) : startPolling());
 
-/* ---------- contribute buttons ---------- */
-document.querySelectorAll(".pay-link").forEach((a) => {
-  if (a.id === "heroBtn" || a.classList.contains("nav-cta")) {
-    a.addEventListener("click", (ev) => { ev.preventDefault(); $("give").scrollIntoView({ behavior: "smooth" }); });
-    return;
-  }
-  if (RAZORPAY_PAGE_URL) {
-    a.href = RAZORPAY_PAGE_URL; // opens the secure Razorpay Payment Page
-  }
-});
+if (RAZORPAY_PAGE_URL) $("payBtn").href = RAZORPAY_PAGE_URL;
 
-/* ---------- thank you (Razorpay sends donors back to ?thanks=1) ---------- */
 function thankYou() {
-  $("tyName").textContent = "friend";
-  $("tyNum").textContent = "♥";
-  $("tyNote").textContent = "Your contribution is confirmed. Watch the counter — it updates within a few seconds. Invite your friends to join in bringing music to every child.";
   const msg = `I just became a supporter of Music for Every Child 🎶 Join me in bringing music to every child: ${location.origin + location.pathname}`;
   $("waShare").href = "https://wa.me/?text=" + encodeURIComponent(msg);
   $("modal").classList.add("open");
-  burst(260);
+  burst(220);
 }
 if (/[?&]thanks=1\b/.test(location.search)) {
-  history.replaceState(null, "", location.pathname); // so a refresh doesn't show it again
-  setTimeout(thankYou, 600);
-  setTimeout(poll, 4000); setTimeout(poll, 9000); // pick up the new count quickly
+  history.replaceState(null, "", location.pathname);
+  setTimeout(thankYou, 500);
+  setTimeout(poll, 4000); setTimeout(poll, 9000);
 }
 $("closeModal").onclick = () => $("modal").classList.remove("open");
 $("modal").onclick = (e) => { if (e.target.id === "modal") $("modal").classList.remove("open"); };
@@ -513,7 +413,6 @@ $("copyLink").onclick = async () => {
   try { await navigator.clipboard.writeText(location.origin + location.pathname); $("copyLink").textContent = "Copied!"; } catch (_) {}
 };
 
-/* ---------- toast ---------- */
 let toastT;
 function toast(html) {
   const t = $("toast");
@@ -521,7 +420,6 @@ function toast(html) {
   clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 4200);
 }
 
-/* ---------- confetti ---------- */
 const cv = $("confetti"), cx = cv.getContext("2d");
 let parts = [], raf = null;
 function size() { cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio; }
@@ -551,43 +449,43 @@ function loop() {
   raf = parts.length ? requestAnimationFrame(loop) : (cx.clearRect(0, 0, innerWidth, innerHeight), null);
 }
 
-/* ---------- give once / give monthly ---------- */
+/* ---------- tabs, monthly amount pills & citizenship gate ---------- */
 (function () {
-  const tabs = [["tabOnce", "panelOnce"], ["tabMonthly", "panelMonthly"]];
-  function show(id) {
-    tabs.forEach(([t, p]) => {
-      const on = t === id;
-      $(t).setAttribute("aria-selected", String(on));
-      $(p).hidden = !on;
-    });
-  }
-  tabs.forEach(([t]) => $(t).addEventListener("click", () => show(t)));
-  if (location.hash === "#monthly") show("tabMonthly");
-  // monthly amount dropdown: show only the matching Razorpay button
-  const sel = $("subAmount");
-  const pick = () => document.querySelectorAll("#subWrap .sub-btn").forEach((d) => (d.hidden = d.dataset.amount !== sel.value));
-  sel.addEventListener("change", pick); pick();
+  const showTab = (tabId) => {
+    const isMonthly = tabId === "tabMonthly";
+    $("tabOnce").setAttribute("aria-selected", String(!isMonthly));
+    $("tabMonthly").setAttribute("aria-selected", String(isMonthly));
+    $("panelOnce").hidden = isMonthly;
+    $("panelMonthly").hidden = !isMonthly;
+    $("oncePayArea").hidden = isMonthly;
+    $("monthlyPayArea").hidden = !isMonthly;
+  };
+  $("tabOnce").addEventListener("click", () => showTab("tabOnce"));
+  $("tabMonthly").addEventListener("click", () => showTab("tabMonthly"));
+  if (location.hash === "#monthly") showTab("tabMonthly");
 
-  // Contribute buttons are enabled only when the confirmation box is ticked
-  function setupGate(citId, wrapIds, warnId) {
-    const cit = $(citId), warn = $(warnId);
-    if (!cit) return;
-    function update() {
-      const ok = cit.checked;
-      wrapIds.forEach((id) => {
-        const el = $(id);
-        if (el) {
-          el.style.pointerEvents = ok ? "auto" : "none";
-          el.style.opacity = ok ? "1" : "0.35";
-        }
-      });
-      if (warn) warn.style.display = ok ? "none" : "block";
-    }
-    cit.addEventListener("change", update);
-    update();
-  }
-  setupGate("tickCitizenshipOnce", ["rzpWrap", "payBtn"], "warnOnce");
-  setupGate("tickCitizenshipMonthly", ["subWrap"], "warnMonthly");
+  const pills = document.querySelectorAll(".amt-pill");
+  const subBtns = document.querySelectorAll("#subWrap .sub-btn");
+  const pickAmount = (amt) => {
+    pills.forEach((p) => p.setAttribute("aria-pressed", String(p.dataset.amount === amt)));
+    subBtns.forEach((b) => (b.hidden = b.dataset.amount !== amt));
+  };
+  pills.forEach((p) => p.addEventListener("click", () => pickAmount(p.dataset.amount)));
+  pickAmount("5000");
+
+  const cit = $("tickCitizenship"), box = $("declareBox"), warn = $("warnBox");
+  const zones = [$("oncePayArea"), $("monthlyPayArea")];
+  const updateGate = () => {
+    const ok = cit.checked;
+    box.classList.toggle("checked", ok);
+    zones.forEach((z) => {
+      z.style.pointerEvents = ok ? "auto" : "none";
+      z.style.opacity = ok ? "1" : "0.35";
+    });
+    warn.style.display = ok ? "none" : "block";
+  };
+  cit.addEventListener("change", updateGate);
+  updateGate();
 })();
 
 startPolling();
