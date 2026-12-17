@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Shareable QR Card · Music for Every Child · Christ Focus Mission</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+  :root{
+    --indigo:#5B5BAA; --indigo-deep:#23234A; --indigo-mid:#2F2F6B;
+    --sun:#FBC10A; --teal:#1E9AC3; --cream:#F6F6FB; --paper:#FFFFFF;
+    --ink:#23234A; --ink-2:#4B4B78; --muted:#6C6C92;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--cream);color:var(--ink);font-family:"Nunito",system-ui,sans-serif;padding:24px 16px 48px}
+  .toolbar{max-width:540px;margin:0 auto 20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+  .toolbar h1{font-family:"Baloo 2";font-size:22px;margin:0}
+  .btns{display:flex;gap:8px;flex-wrap:wrap}
+  .btn{border:0;cursor:pointer;font:800 14px/1 "Nunito",sans-serif;padding:12px 18px;border-radius:999px;display:inline-flex;align-items:center;gap:7px;text-decoration:none;transition:transform .15s}
+  .btn:hover{transform:translateY(-1px)}
+  .btn-primary{background:linear-gradient(180deg,#7373C4,#5B5BAA);color:#fff;box-shadow:0 10px 24px -10px rgba(91,91,170,.8)}
+  .btn-ghost{background:#fff;color:var(--ink);border:1.5px solid rgba(35,35,74,.14)}
+
+  /* Fixed-proportion WhatsApp & Print Flyer Card (540px wide, crisp 3x PNG export) */
+  .card-stage{max-width:540px;margin:0 auto}
+  #shareCard{
+    width:540px;max-width:100%;margin:0 auto;
+    background:linear-gradient(160deg,#23234A 0%,#2F2F6B 52%,#42428C 100%);
+    border-radius:26px;overflow:hidden;color:#fff;
+    box-shadow:0 24px 60px -22px rgba(35,35,74,.55);
+    position:relative;
+  }
+  .card-top{padding:28px 28px 20px;position:relative}
+  .brand-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand-logo{width:44px;height:44px;border-radius:12px;background:#fff;padding:4px;display:grid;place-items:center;flex-shrink:0}
+  .brand-logo img{width:100%;height:100%;object-fit:contain;display:block}
+  .brand-name{font-family:"Baloo 2";font-weight:800;font-size:17px;line-height:1.1}
+  .brand-name small{display:block;font:700 11.5px "Nunito";color:rgba(255,255,255,.75)}
+  .pill{background:var(--sun);color:var(--ink);font:800 11px/1 "Nunito";letter-spacing:.08em;text-transform:uppercase;padding:7px 12px;border-radius:999px;white-space:nowrap}
+
+  .card-title{font-family:"Baloo 2";font-weight:800;font-size:34px;line-height:1.06;margin:0 0 10px}
+  .card-title span{color:var(--sun)}
+  .card-sub{font-size:15px;line-height:1.5;color:rgba(255,255,255,.88);margin:0}
+
+  .qr-panel{
+    background:#fff;color:var(--ink);margin:0 22px 22px;border-radius:20px;
+    padding:20px 22px;display:flex;align-items:center;gap:20px;
+    box-shadow:0 14px 34px -16px rgba(0,0,0,.45);
+  }
+  .qr-frame{
+    flex-shrink:0;padding:10px;background:#fff;border-radius:16px;
+    border:2.5px solid #E8E8F4;display:grid;place-items:center;
+  }
+  #qrcode{width:154px;height:154px;display:grid;place-items:center}
+  #qrcode img,#qrcode canvas{display:block;width:154px!important;height:154px!important}
+  .qr-info h2{font-family:"Baloo 2";font-size:21px;line-height:1.15;margin:0 0 8px;color:var(--indigo-deep)}
+  .qr-steps{margin:0;padding-left:18px;font-size:13.5px;line-height:1.55;color:var(--ink-2);font-weight:700}
+  .qr-steps li{margin-bottom:3px}
+  .qr-badge{display:inline-block;margin-top:10px;background:#FFF0BF;color:var(--ink);font:800 12px/1.2 "Nunito";padding:6px 10px;border-radius:8px}
+
+  .card-foot{
+    background:rgba(0,0,0,.22);padding:12px 24px;
+    display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px 12px;
+    font-size:12px;color:rgba(255,255,255,.82);font-weight:700;
+  }
+  .card-foot b{color:var(--sun)}
+
+  @media (max-width:560px){
+    .qr-panel{flex-direction:column;text-align:center;margin:0 16px 18px;padding:18px 16px}
+    .qr-steps{text-align:left}
+  }
+  @media print{
+    body{background:#fff;padding:0}
+    .toolbar{display:none}
+    #shareCard{box-shadow:none;margin:12mm auto;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <h1>WhatsApp &amp; Print QR Card</h1>
+  <div class="btns">
+    <button type="button" class="btn btn-primary" id="downloadBtn">⬇ Download WhatsApp Image</button>
+    <button type="button" class="btn btn-ghost" onclick="window.print()">🖨 Print Card</button>
+    <a class="btn btn-ghost" href="/kingdavid/support/">← Support Page</a>
+  </div>
+</div>
+
+<div class="card-stage">
+  <div id="shareCard">
+    <div class="card-top">
+      <div class="brand-row">
+        <div class="brand">
+          <div class="brand-logo"><img src="../assets/cfm-logo.png" alt="Christ Focus Mission"></div>
+          <div class="brand-name">Christ Focus Mission<small>Music for Every Child</small></div>
+        </div>
+        <span class="pill">♪ King David Project</span>
+      </div>
+      <h2 class="card-title">Empower <span>1,000 Young Dreams</span> Through Music</h2>
+      <p class="card-sub">Every contribution of ₹1,000+ funds free music lessons, instruments, and Trinity College London exams for underprivileged children.</p>
+    </div>
+
+    <div class="qr-panel">
+      <div class="qr-frame">
+        <div id="qrcode" aria-label="QR code to support Music for Every Child"></div>
+      </div>
+      <div class="qr-info">
+        <h2>Scan to Become a Supporter</h2>
+        <ol class="qr-steps">
+          <li>Scan QR with your phone camera</li>
+          <li>Enter your <b>Name</b> &amp; <b>Mobile</b></li>
+          <li>Pay once or monthly via UPI / Card</li>
+        </ol>
+        <div class="qr-badge">Live counter updates automatically · Goal: 1,00,000</div>
+      </div>
+    </div>
+
+    <div class="card-foot">
+      <span><b>christfocusmission.org/kingdavid/support</b></span>
+      <span>Indian citizens only · PAN: AADTC2907R</span>
+    </div>
+  </div>
+</div>
+
+<script>
+const TARGET_URL = "https://www.christfocusmission.org/kingdavid/support/";
+
+new QRCode(document.getElementById("qrcode"), {
+  text: TARGET_URL,
+  width: 308,
+  height: 308,
+  colorDark: "#23234A",
+  colorLight: "#FFFFFF",
+  correctLevel: QRCode.CorrectLevel.H
+});
+
+document.getElementById("downloadBtn").addEventListener("click", async () => {
+  const btn = document.getElementById("downloadBtn");
+  btn.disabled = true;
+  btn.textContent = "Generating PNG…";
+  try {
+    const card = document.getElementById("shareCard");
+    const canvas = await html2canvas(card, { scale: 3, useCORS: true, backgroundColor: null });
+    const a = document.createElement("a");
+    a.download = "ChristFocusMission_KingDavid_QR_Card.png";
+    a.href = canvas.toDataURL("image/png");
+    a.click();
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "⬇ Download WhatsApp Image";
+  }
+});
+</script>
+</body>
+</html>
