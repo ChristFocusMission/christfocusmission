@@ -91,6 +91,9 @@
   .sub-input{width:100%;border:1.5px solid var(--line);background:var(--cream);border-radius:11px;padding:10px 12px;font:600 14.5px "Nunito",sans-serif;color:var(--ink);outline:none;transition:border-color .15s,background .15s}
   .sub-input:focus{border-color:var(--indigo);background:#fff}
   .sub-input::placeholder{color:var(--muted);font-weight:600}
+  .custom-amt{position:relative;margin:-6px 0 14px}
+  .custom-amt span{position:absolute;left:13px;top:50%;transform:translateY(-50%);font:800 15px "Nunito",sans-serif;color:var(--ink-2)}
+  .custom-amt input{padding-left:28px}
 
   /* citizenship declaration */
   .declare{background:var(--cream);border:1.5px solid var(--line);border-radius:var(--r-sm);padding:12px 14px;margin:0 0 14px;transition:border-color .15s}
@@ -219,25 +222,26 @@
         <button class="tab" role="tab" id="tabMonthly" aria-selected="false" aria-controls="panelMonthly">Give monthly</button>
       </div>
 
-      <!-- One-Time Panel -->
-      <div class="panel" id="panelOnce" role="tabpanel" aria-labelledby="tabOnce">
-        <p class="card-hint">Contribute <b>₹1,000 or more</b> via UPI, card, or netbanking. The live counter updates within seconds.</p>
+      <!-- Amount Pills (shared for both Give once & Give monthly) -->
+      <span class="amt-label" id="amtLabel">Choose amount (₹1,000 or more)</span>
+      <div class="amt-pills" role="group" aria-label="Contribution amount">
+        <button type="button" class="amt-pill" data-amount="1000" aria-pressed="false">₹1,000<small class="pill-freq" hidden>/month</small></button>
+        <button type="button" class="amt-pill" data-amount="2000" aria-pressed="false">₹2,000<small class="pill-freq" hidden>/month</small></button>
+        <button type="button" class="amt-pill" data-amount="5000" aria-pressed="true">₹5,000<small class="pill-freq" hidden>/month</small></button>
+        <button type="button" class="amt-pill" data-amount="10000" aria-pressed="false">₹10,000<small class="pill-freq" hidden>/month</small></button>
       </div>
 
-      <!-- Monthly Panel -->
-      <div class="panel" id="panelMonthly" role="tabpanel" aria-labelledby="tabMonthly" hidden>
-        <span class="amt-label">Choose monthly amount (12 months · cancel anytime)</span>
-        <div class="amt-pills" role="group" aria-label="Monthly contribution amount">
-          <button type="button" class="amt-pill" data-amount="1000" aria-pressed="false">₹1,000<small>/month</small></button>
-          <button type="button" class="amt-pill" data-amount="2000" aria-pressed="false">₹2,000<small>/month</small></button>
-          <button type="button" class="amt-pill" data-amount="5000" aria-pressed="true">₹5,000<small>/month</small></button>
-          <button type="button" class="amt-pill" data-amount="10000" aria-pressed="false">₹10,000<small>/month</small></button>
-        </div>
-        <div class="sub-fields">
-          <div class="sub-row">
-            <input type="text" id="subName" class="sub-input" placeholder="Your Name *" autocomplete="name" required>
-            <input type="tel" id="subPhone" class="sub-input" placeholder="Mobile (10 digits) *" autocomplete="tel" inputmode="numeric" maxlength="14" required>
-          </div>
+      <!-- Optional custom amount (Give once only) -->
+      <div class="custom-amt" id="customAmtWrap">
+        <span>₹</span>
+        <input type="number" id="customAmt" class="sub-input" min="1000" step="100" placeholder="Or enter another amount (min ₹1,000)" inputmode="numeric">
+      </div>
+
+      <!-- Shared 2-Field Donor Form (Name + Mobile) -->
+      <div class="sub-fields">
+        <div class="sub-row">
+          <input type="text" id="donorName" class="sub-input" placeholder="Your Name *" autocomplete="name" required>
+          <input type="tel" id="donorPhone" class="sub-input" placeholder="Mobile (10 digits) *" autocomplete="tel" inputmode="numeric" maxlength="14" required>
         </div>
       </div>
 
@@ -250,19 +254,11 @@
       </div>
       <div class="warn" id="warnBox">Tick the confirmation box above to unlock payment.</div>
 
-      <!-- Razorpay Buttons (One-Time) -->
-      <div id="oncePayArea" class="rzp-zone">
-        <div class="rzp-wrap" id="rzpWrap">
-          <form><script src="https://checkout.razorpay.com/v1/payment-button.js" data-payment_button_id="pl_TlUkhL8KNEA7Vv" async></script></form>
-        </div>
-        <a class="alt-link pay-link" id="payBtn" data-direct href="#give">Button not loading? Pay on Razorpay's secure page →</a>
-      </div>
-
-      <!-- Razorpay Direct Checkout (Monthly — skips Razorpay plan checklist) -->
-      <div id="monthlyPayArea" class="rzp-zone" hidden>
-        <button type="button" id="subPayBtn" class="sub-cta-btn">Subscribe ₹5,000 / month →</button>
-        <div class="sub-err" id="subErr" role="alert"></div>
-        <details class="terms-box">
+      <!-- Unified Direct Razorpay Checkout -->
+      <div id="payArea" class="rzp-zone">
+        <button type="button" id="payCtaBtn" class="sub-cta-btn">Contribute ₹5,000 →</button>
+        <div class="sub-err" id="payErr" role="alert"></div>
+        <details class="terms-box" id="monthlyTerms" hidden>
           <summary>Monthly pledge terms &amp; privacy</summary>
           <ul>
             <li>Automatic monthly debit via Razorpay with pre-debit notice &amp; email confirmation.</li>
@@ -406,8 +402,6 @@ let timer;
 function startPolling() { clearInterval(timer); poll(); timer = setInterval(poll, POLL_MS); }
 document.addEventListener("visibilitychange", () => document.hidden ? clearInterval(timer) : startPolling());
 
-if (RAZORPAY_PAGE_URL) $("payBtn").href = RAZORPAY_PAGE_URL;
-
 function thankYou() {
   const msg = `I just became a supporter of Music for Every Child 🎶 Join me in bringing music to every child: ${location.origin + location.pathname}`;
   $("waShare").href = "https://wa.me/?text=" + encodeURIComponent(msg);
@@ -461,95 +455,143 @@ function loop() {
   raf = parts.length ? requestAnimationFrame(loop) : (cx.clearRect(0, 0, innerWidth, innerHeight), null);
 }
 
-/* ---------- tabs, monthly amount pills & citizenship gate ---------- */
+/* ---------- unified tabs, amount pills & direct Razorpay checkout ---------- */
 (function () {
+  let isMonthly = false;
+  let selectedAmt = 5000;
+  const pills = document.querySelectorAll(".amt-pill");
+  const freqLabels = document.querySelectorAll(".pill-freq");
+  const customWrap = $("customAmtWrap");
+  const customInput = $("customAmt");
+  const ctaBtn = $("payCtaBtn");
+  const errBox = $("payErr");
+  const cit = $("tickCitizenship"), box = $("declareBox"), warn = $("warnBox"), payArea = $("payArea");
+
+  const activeAmount = () => {
+    if (!isMonthly && customInput.value.trim()) return Math.round(Number(customInput.value));
+    return selectedAmt;
+  };
+
+  const resetCta = () => {
+    ctaBtn.disabled = false;
+    const amt = activeAmount();
+    const labelAmt = Number.isFinite(amt) && amt > 0 ? "₹" + fmt(amt) : "₹5,000";
+    ctaBtn.textContent = isMonthly ? `Subscribe ${labelAmt} / month →` : `Contribute ${labelAmt} →`;
+  };
+
   const showTab = (tabId) => {
-    const isMonthly = tabId === "tabMonthly";
+    isMonthly = tabId === "tabMonthly";
     $("tabOnce").setAttribute("aria-selected", String(!isMonthly));
     $("tabMonthly").setAttribute("aria-selected", String(isMonthly));
-    $("panelOnce").hidden = isMonthly;
-    $("panelMonthly").hidden = !isMonthly;
-    $("oncePayArea").hidden = isMonthly;
-    $("monthlyPayArea").hidden = !isMonthly;
+    $("amtLabel").textContent = isMonthly
+      ? "Choose monthly amount (12 months · cancel anytime)"
+      : "Choose amount (₹1,000 or more)";
+    freqLabels.forEach((el) => (el.hidden = !isMonthly));
+    customWrap.hidden = isMonthly;
+    $("monthlyTerms").hidden = !isMonthly;
+    if (isMonthly) customInput.value = "";
+    errBox.textContent = "";
+    resetCta();
   };
+
   $("tabOnce").addEventListener("click", () => showTab("tabOnce"));
   $("tabMonthly").addEventListener("click", () => showTab("tabMonthly"));
+
+  pills.forEach((p) =>
+    p.addEventListener("click", () => {
+      selectedAmt = Number(p.dataset.amount);
+      customInput.value = "";
+      pills.forEach((x) => x.setAttribute("aria-pressed", String(Number(x.dataset.amount) === selectedAmt)));
+      errBox.textContent = "";
+      resetCta();
+    })
+  );
+
+  customInput.addEventListener("input", () => {
+    const hasCustom = customInput.value.trim().length > 0;
+    pills.forEach((p) => p.setAttribute("aria-pressed", String(!hasCustom && Number(p.dataset.amount) === selectedAmt)));
+    errBox.textContent = "";
+    resetCta();
+  });
+
   if (location.hash === "#monthly") showTab("tabMonthly");
+  else showTab("tabOnce");
 
-  const pills = document.querySelectorAll(".amt-pill");
-  const subBtn = $("subPayBtn");
-  const subErr = $("subErr");
-  let selectedAmt = 5000;
-  const resetSubBtn = () => {
-    subBtn.disabled = false;
-    subBtn.textContent = "Subscribe ₹" + fmt(selectedAmt) + " / month →";
-  };
-  const pickAmount = (amt) => {
-    selectedAmt = Number(amt);
-    pills.forEach((p) => p.setAttribute("aria-pressed", String(Number(p.dataset.amount) === selectedAmt)));
-    if (subErr) subErr.textContent = "";
-    resetSubBtn();
-  };
-  pills.forEach((p) => p.addEventListener("click", () => pickAmount(p.dataset.amount)));
-  pickAmount("5000");
-
-  subBtn.addEventListener("click", async () => {
+  ctaBtn.addEventListener("click", async () => {
     if (!cit.checked) { warn.style.display = "block"; return; }
-    const name = ($("subName").value || "").trim();
-    const phone = ($("subPhone").value || "").replace(/\D/g, "").slice(-10);
+    const amt = activeAmount();
+    if (!Number.isFinite(amt) || amt < 1000) {
+      errBox.textContent = "Minimum contribution is ₹1,000.";
+      if (!isMonthly) customInput.focus();
+      return;
+    }
+    const name = ($("donorName").value || "").trim();
+    const phone = ($("donorPhone").value || "").replace(/\D/g, "").slice(-10);
+    if (!name) { errBox.textContent = "Please enter your name."; $("donorName").focus(); return; }
+    if (phone.length < 10) { errBox.textContent = "Please enter a valid 10-digit mobile number."; $("donorPhone").focus(); return; }
 
-    if (!name) { subErr.textContent = "Please enter your name."; $("subName").focus(); return; }
-    if (phone.length < 10) { subErr.textContent = "Please enter a valid 10-digit mobile number."; $("subPhone").focus(); return; }
+    errBox.textContent = "";
+    ctaBtn.disabled = true;
+    ctaBtn.textContent = "Opening Razorpay…";
 
-    subErr.textContent = "";
-    subBtn.disabled = true;
-    subBtn.textContent = "Opening Razorpay…";
     try {
-      const res = await fetch(API_BASE + "/api/subscriptions", {
+      const endpoint = isMonthly ? "/api/subscriptions" : "/api/orders";
+      const res = await fetch(API_BASE + endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ amount: selectedAmt, name, phone }),
+        body: JSON.stringify({ amount: amt, name, phone }),
       });
       const data = await res.json();
-      if (!res.ok || !data.subscription_id) throw new Error(data.error || "Could not start subscription");
+      if (!res.ok || (!data.subscription_id && !data.order_id)) {
+        throw new Error(data.error || "Could not start payment");
+      }
       if (typeof Razorpay !== "function") throw new Error("Razorpay failed to load. Please refresh and try again.");
-      const rzp = new Razorpay({
+
+      const opts = {
         key: data.key_id,
-        subscription_id: data.subscription_id,
         name: "Christ Focus Mission",
-        description: "Music for Every Child · ₹" + fmt(selectedAmt) + "/month",
+        description: isMonthly
+          ? `Music for Every Child · ₹${fmt(amt)}/month`
+          : `Music for Every Child · ₹${fmt(amt)}`,
         image: "https://www.christfocusmission.org/kingdavid/assets/cfm-logo.png",
         prefill: { name, contact: "+91" + phone },
-        notes: { name, phone, campaign: "Music for Every Child" },
+        notes: {
+          donation_id: data.donation_id || "",
+          name,
+          phone,
+          campaign: "Music for Every Child",
+          project: "King David",
+          frequency: isMonthly ? "monthly" : "one-time",
+        },
         theme: { color: "#5B5BAA" },
         handler: () => {
-          resetSubBtn();
+          resetCta();
           thankYou();
           setTimeout(poll, 3000);
           setTimeout(poll, 8000);
         },
-        modal: { ondismiss: resetSubBtn },
-      });
+        modal: { ondismiss: resetCta },
+      };
+      if (isMonthly) opts.subscription_id = data.subscription_id;
+      else opts.order_id = data.order_id;
+
+      const rzp = new Razorpay(opts);
       rzp.on("payment.failed", (resp) => {
-        subErr.textContent = resp?.error?.description || "Payment was not completed. Please try again.";
-        resetSubBtn();
+        errBox.textContent = resp?.error?.description || "Payment was not completed. Please try again.";
+        resetCta();
       });
       rzp.open();
     } catch (e) {
-      subErr.textContent = e.message || "Could not start subscription. Please try again.";
-      resetSubBtn();
+      errBox.textContent = e.message || "Could not start payment. Please try again.";
+      resetCta();
     }
   });
 
-  const cit = $("tickCitizenship"), box = $("declareBox"), warn = $("warnBox");
-  const zones = [$("oncePayArea"), $("monthlyPayArea")];
   const updateGate = () => {
     const ok = cit.checked;
     box.classList.toggle("checked", ok);
-    zones.forEach((z) => {
-      z.style.pointerEvents = ok ? "auto" : "none";
-      z.style.opacity = ok ? "1" : "0.35";
-    });
+    payArea.style.pointerEvents = ok ? "auto" : "none";
+    payArea.style.opacity = ok ? "1" : "0.35";
     warn.style.display = ok ? "none" : "block";
   };
   cit.addEventListener("change", updateGate);
