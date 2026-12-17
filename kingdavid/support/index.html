@@ -31,7 +31,7 @@
   .wrap{max-width:1080px;width:100%;margin:0 auto;padding:0 20px}
 
   /* nav */
-  nav{display:flex;align-items:center;justify-content:space-between;padding:16px 0;gap:12px}
+  nav{display:flex;align-items:center;justify-content:space-between;padding:12px 0;gap:12px}
   .brand{display:flex;align-items:center;gap:10px;font-family:"Baloo 2";font-weight:800;font-size:19px;text-decoration:none;min-width:0}
   .brand > span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .brand-mark{width:40px;height:40px;border-radius:11px;background:#fff;display:grid;place-items:center;box-shadow:0 4px 12px -6px rgba(91,91,170,.45);overflow:hidden;flex-shrink:0}
@@ -41,8 +41,9 @@
   .nav-home:hover{border-color:var(--indigo);color:var(--indigo)}
 
   /* main above-the-fold layout */
-  .main-grid{display:grid;grid-template-columns:1fr 1.05fr;gap:40px;align-items:start;padding:12px 0 44px}
+  .main-grid{display:grid;grid-template-columns:1fr 1.05fr;gap:34px;align-items:start;padding:4px 0 24px}
   .main-grid > *{min-width:0}
+  .mobile-hero{display:none}
 
   .eyebrow{display:inline-flex;align-items:center;gap:6px;background:var(--gold-soft);color:var(--ink);font-weight:800;font-size:12px;letter-spacing:.07em;text-transform:uppercase;padding:6px 12px;border-radius:999px}
   h1{font-size:clamp(34px,5vw,56px);font-weight:800;margin:14px 0 12px;letter-spacing:-.015em}
@@ -68,8 +69,8 @@
   .sub-strip b{font-family:"Baloo 2";font-size:20px;font-weight:800;color:var(--ink);line-height:1;font-variant-numeric:tabular-nums}
 
   /* payment card */
-  .give-card{background:var(--paper);border-radius:var(--r-lg);padding:26px;box-shadow:var(--shadow);border:1px solid var(--line)}
-  .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--cream);border-radius:999px;padding:5px;margin:0 0 20px}
+  .give-card{background:var(--paper);border-radius:var(--r-lg);padding:22px;box-shadow:var(--shadow);border:1px solid var(--line)}
+  .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--cream);border-radius:999px;padding:4px;margin:0 0 14px}
   .tab{border:0;background:transparent;border-radius:999px;padding:11px 10px;font:800 15px "Nunito",sans-serif;color:var(--ink-2);cursor:pointer;transition:all .15s}
   .tab[aria-selected="true"]{background:var(--paper);color:var(--indigo);box-shadow:0 4px 14px -6px rgba(91,91,170,.45)}
   .panel[hidden],.rzp-wrap[hidden]{display:none}
@@ -159,18 +160,35 @@
   canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:60}
 
   @media (max-width:880px){
-    .wrap{padding:0 16px}
-    .main-grid{grid-template-columns:1fr;gap:22px;padding:6px 0 32px}
-    .brand{font-size:16.5px}
-    .brand-mark{width:36px;height:36px}
-    .brand-mark img{width:32px;height:32px}
+    .wrap{padding:0 14px}
+    nav{padding:10px 0}
+    .brand{font-size:15.5px}
+    .brand-mark{width:32px;height:32px}
+    .brand-mark img{width:28px;height:28px}
     .brand small{display:none}
-    h1{font-size:clamp(30px,8.5vw,44px);margin:10px 0 8px}
-    .lead{font-size:15.5px;margin-bottom:16px}
-    .live,.give-card{padding:18px 16px}
-    .amt-pills{grid-template-columns:repeat(2,1fr)}
-    .sub-row{grid-template-columns:1fr}
-    .tab{font-size:14.5px;padding:10px 8px}
+    .nav-home{padding:6px 12px;font-size:13px}
+    .main-grid{grid-template-columns:1fr;gap:14px;padding:0 0 20px}
+    .left-col .eyebrow,.left-col h1,.left-col .lead{display:none}
+    .mobile-hero{display:block;margin-bottom:2px}
+    .mobile-hero h1{font-size:26px;margin:0 0 4px}
+    .mobile-live-pill{display:inline-flex;align-items:center;gap:7px;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:800;color:var(--ink-2)}
+    .mobile-live-pill .dot{width:7px;height:7px}
+    .give-card{order:-1;padding:14px}
+    .tabs{margin:0 0 12px}
+    .tab{font-size:14px;padding:9px 8px}
+    .amt-label{font-size:12.5px;margin:0 0 6px}
+    .amt-pills{grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 10px}
+    .amt-pill{padding:9px 2px;font-size:13.5px;border-radius:10px}
+    .amt-pill small{font-size:10px}
+    .custom-amt{margin:0 0 10px}
+    .sub-fields{margin:0 0 10px}
+    .sub-input{padding:9px 10px;font-size:14px}
+    .declare{padding:9px 11px;margin:0 0 10px}
+    .declare label{font-size:12.5px;gap:8px}
+    .sub-cta-btn{padding:14px 18px;font-size:16px}
+    .card-foot{margin-top:10px;padding-top:10px;font-size:11px}
+    .live{padding:16px}
+    footer{padding:16px 0 24px;font-size:12px}
   }
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -188,9 +206,14 @@
     <a class="nav-home" href="/kingdavid/">← Story</a>
   </nav>
 
+  <div class="mobile-hero">
+    <h1>Music for <em>every child.</em></h1>
+    <div class="mobile-live-pill"><span class="dot"></span><span id="mobileLiveText">0 of 1,00,000 supporters</span></div>
+  </div>
+
   <main class="main-grid">
     <!-- Left: Mission + Compact Live Counter -->
-    <div>
+    <div class="left-col">
       <span class="eyebrow">♪ King David Project</span>
       <h1>Music for <em>every child.</em></h1>
       <p class="lead">Every ₹1,000+ contribution funds free music lessons, instruments, and Trinity College London exams for underprivileged children.</p>
@@ -345,6 +368,8 @@ function render(s) {
   animate($("count"), prev.supporters, s.supporters, ms);
   animate($("subscribers"), prev.subscribers, subs, ms);
   $("countLabel").textContent = (s.supporters === 1 ? "supporter" : "supporters") + " · Goal: " + fmt(GOAL);
+  const mlp = $("mobileLiveText");
+  if (mlp) mlp.textContent = `${fmt(s.supporters)} of ${fmt(GOAL)} supporters · ${fmt(subs)} monthly`;
 
   const pct = Math.min(100, (s.supporters / GOAL) * 100);
   $("barFill").style.width = pct + "%";
