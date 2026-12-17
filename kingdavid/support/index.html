@@ -58,13 +58,14 @@
   .dot{width:9px;height:9px;border-radius:50%;background:var(--amber);animation:pulse 1.8s infinite}
   @keyframes pulse{70%{box-shadow:0 0 0 10px rgba(247,168,20,0)}100%{box-shadow:0 0 0 0 rgba(247,168,20,0)}}
   .updated{font-size:12px;color:var(--muted);font-weight:600}
-  .count-row{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .count-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .count-main{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
   .count{font-family:"Baloo 2";font-weight:800;font-size:clamp(44px,6vw,64px);line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;transition:color .4s}
   .count.bump{color:var(--indigo)}
   .count-of{color:var(--ink-2);font-weight:700;font-size:15.5px}
-  .bar{height:12px;background:var(--cream-2);border-radius:999px;margin:14px 0 8px;overflow:hidden}
+  .count-meta{font-size:12.5px;color:var(--muted);font-weight:700;white-space:nowrap}
+  .bar{height:12px;background:var(--cream-2);border-radius:999px;margin:12px 0 0;overflow:hidden}
   .bar-fill{height:100%;width:0;min-width:12px;border-radius:999px;background:linear-gradient(90deg,var(--aqua),var(--teal) 45%,var(--indigo));transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
-  .bar-meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;font-size:13px;color:var(--muted);font-weight:700}
   .sub-strip{margin-top:14px;background:var(--cream);border-radius:var(--r-sm);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;font-size:13.5px;color:var(--ink-2);font-weight:700}
   .sub-strip b{font-family:"Baloo 2";font-size:20px;font-weight:800;color:var(--ink);line-height:1;font-variant-numeric:tabular-nums}
 
@@ -175,8 +176,8 @@
     .live-head{margin-bottom:2px}
     .count{font-size:28px}
     .count-of{font-size:13px}
-    .bar{height:7px;margin:6px 0 4px}
-    .bar-meta{font-size:11.5px}
+    .bar{height:7px;margin:8px 0 0}
+    .count-meta{font-size:11.5px}
     .sub-strip{margin-top:6px;padding:6px 10px;font-size:12px}
     .sub-strip b{font-size:15px}
     .give-card{padding:12px;width:100%;min-width:0;border-radius:18px}
@@ -226,13 +227,15 @@
           <span class="updated" id="updated">connecting…</span>
         </div>
         <div class="count-row">
-          <div class="count" id="count">0</div>
-          <div class="count-of" id="countLabel">of 1,00,000 goal</div>
+          <div class="count-main">
+            <div class="count" id="count">0</div>
+            <div class="count-of" id="countLabel">of 1,00,000 goal</div>
+          </div>
+          <div class="count-meta"><span id="pct">0%</span> · <span id="left">1,00,000 to go</span></div>
         </div>
         <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="bar">
           <div class="bar-fill" id="barFill"></div>
         </div>
-        <div class="bar-meta"><span id="pct">0%</span><span id="left">1,00,000 to go</span></div>
         <div class="sub-strip">
           <span>Monthly subscribers</span>
           <b id="subscribers">0</b>
