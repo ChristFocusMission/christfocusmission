@@ -28,8 +28,8 @@
   html{scroll-behavior:smooth}
   body{background:var(--cream);color:var(--ink);font-family:"Nunito",system-ui,sans-serif;font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
   .bg-wall{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:var(--cream)}
-  .bg-wall video{width:100%;height:100%;object-fit:cover;opacity:.52;transform:scale(1.02)}
-  .bg-wall::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 20% 20%,rgba(246,246,251,.35),rgba(246,246,251,.58) 75%)}
+  .bg-wall video{width:100%;height:100%;object-fit:cover;object-position:center 78%;opacity:.58;transform:scale(1.01)}
+  .bg-wall::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(246,246,251,.55) 0%,rgba(246,246,251,.30) 65%,rgba(246,246,251,.22) 100%)}
   .wrap,.ticker-wrap,footer{position:relative;z-index:1}
   h1,h2,h3,.display{font-family:"Baloo 2",ui-rounded,system-ui,sans-serif;line-height:1.08;margin:0;overflow-wrap:break-word}
   a{color:inherit}
@@ -209,7 +209,7 @@
 
 <div class="bg-wall" aria-hidden="true">
   <video id="bgWallVideo" autoplay muted loop playsinline preload="auto" poster="/kingdavid/assets/film-poster.jpg">
-    <source src="/kingdavid/assets/film.mp4#t=12,55" type="video/mp4">
+    <source src="/kingdavid/assets/film.mp4" type="video/mp4">
   </video>
 </div>
 
@@ -637,17 +637,6 @@ function loop() {
 })();
 
 startPolling();
-(function () {
-  const bv = $("bgWallVideo");
-  if (!bv) return;
-  const START = 12, END = 55;
-  bv.addEventListener("loadedmetadata", () => {
-    if (bv.duration > START) bv.currentTime = START;
-  });
-  bv.addEventListener("timeupdate", () => {
-    if (bv.currentTime >= END || bv.currentTime < START - 1) bv.currentTime = START;
-  });
-})();
 </script>
 </body>
 </html>
