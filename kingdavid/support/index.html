@@ -98,7 +98,9 @@
   .sub-input{min-width:0;width:100%;border:1.5px solid var(--line);background:var(--cream);border-radius:11px;padding:10px 12px;font:600 14.5px "Nunito",sans-serif;color:var(--ink);outline:none;transition:border-color .15s,background .15s}
   .sub-input:focus{border-color:var(--indigo);background:#fff}
   .sub-input::placeholder{color:var(--muted);font-weight:600}
-  .custom-amt{position:relative;margin:-6px 0 14px}
+  .custom-toggle{display:inline-block;margin:0 0 12px;background:0;border:0;padding:0;font:700 12.5px "Nunito",sans-serif;color:var(--indigo);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+  .custom-amt{position:relative;margin:0 0 12px}
+  .custom-amt[hidden],.custom-toggle[hidden]{display:none}
   .custom-amt span{position:absolute;left:13px;top:50%;transform:translateY(-50%);font:800 15px "Nunito",sans-serif;color:var(--ink-2)}
   .custom-amt input{padding-left:28px}
 
@@ -254,19 +256,20 @@
         <button class="tab" role="tab" id="tabMonthly" aria-selected="false" aria-controls="panelMonthly">Give monthly</button>
       </div>
 
-      <!-- Amount Pills (shared for both Give once & Give monthly) -->
+      <!-- Amount Pills (Give once: 1k/5k/10k/25k, Give monthly: 1k/2k/5k/10k) -->
       <span class="amt-label" id="amtLabel">Choose amount (₹1,000 or more)</span>
       <div class="amt-pills" role="group" aria-label="Contribution amount">
         <button type="button" class="amt-pill" data-amount="1000" aria-pressed="false">₹1,000<small class="pill-freq" hidden>/month</small></button>
-        <button type="button" class="amt-pill" data-amount="2000" aria-pressed="false">₹2,000<small class="pill-freq" hidden>/month</small></button>
-        <button type="button" class="amt-pill" data-amount="5000" aria-pressed="true">₹5,000<small class="pill-freq" hidden>/month</small></button>
-        <button type="button" class="amt-pill" data-amount="10000" aria-pressed="false">₹10,000<small class="pill-freq" hidden>/month</small></button>
+        <button type="button" class="amt-pill" data-amount="2000" data-once="5000" data-monthly="2000" aria-pressed="false"><span class="pill-val">₹5,000</span><small class="pill-freq" hidden>/month</small></button>
+        <button type="button" class="amt-pill" data-amount="5000" data-once="10000" data-monthly="5000" aria-pressed="true"><span class="pill-val">₹10,000</span><small class="pill-freq" hidden>/month</small></button>
+        <button type="button" class="amt-pill" data-amount="10000" data-once="25000" data-monthly="10000" aria-pressed="false"><span class="pill-val">₹25,000</span><small class="pill-freq" hidden>/month</small></button>
       </div>
 
-      <!-- Optional custom amount (Give once only) -->
-      <div class="custom-amt" id="customAmtWrap">
+      <!-- Optional custom amount (Give once only, collapsed by default) -->
+      <button type="button" class="custom-toggle" id="customToggle">Or enter a custom amount</button>
+      <div class="custom-amt" id="customAmtWrap" hidden>
         <span>₹</span>
-        <input type="number" id="customAmt" class="sub-input" size="1" min="1000" step="100" placeholder="Other amount (min ₹1,000)" inputmode="numeric">
+        <input type="number" id="customAmt" class="sub-input" size="1" min="1000" step="100" placeholder="Enter amount (min ₹1,000)" inputmode="numeric">
       </div>
 
       <!-- Shared 2-Field Donor Form (Name + Mobile) -->
@@ -485,6 +488,7 @@ function loop() {
   let selectedAmt = 5000;
   const pills = document.querySelectorAll(".amt-pill");
   const freqLabels = document.querySelectorAll(".pill-freq");
+  const customToggle = $("customToggle");
   const customWrap = $("customAmtWrap");
   const customInput = $("customAmt");
   const ctaBtn = $("payCtaBtn");
@@ -502,28 +506,51 @@ function loop() {
     ctaBtn.textContent = isMonthly ? `Subscribe ${labelAmt} / month →` : `Contribute ${labelAmt} →`;
   };
 
+  const syncPills = () => {
+    pills.forEach((p) => {
+      const val = isMonthly ? (p.dataset.monthly || p.dataset.amount) : (p.dataset.once || p.dataset.amount);
+      p.dataset.amount = val;
+      const span = p.querySelector(".pill-val");
+      if (span) span.textContent = "₹" + fmt(Number(val));
+      p.setAttribute("aria-pressed", String(Number(val) === selectedAmt));
+    });
+  };
+
   const showTab = (tabId) => {
     isMonthly = tabId === "tabMonthly";
+    selectedAmt = 5000;
     $("tabOnce").setAttribute("aria-selected", String(!isMonthly));
     $("tabMonthly").setAttribute("aria-selected", String(isMonthly));
     $("amtLabel").textContent = isMonthly
       ? "Choose monthly amount (12 months · cancel anytime)"
       : "Choose amount (₹1,000 or more)";
     freqLabels.forEach((el) => (el.hidden = !isMonthly));
-    customWrap.hidden = isMonthly;
+    customToggle.hidden = isMonthly;
+    customWrap.hidden = true;
+    customInput.value = "";
     $("monthlyTerms").hidden = !isMonthly;
-    if (isMonthly) customInput.value = "";
     errBox.textContent = "";
+    syncPills();
     resetCta();
   };
 
   $("tabOnce").addEventListener("click", () => showTab("tabOnce"));
   $("tabMonthly").addEventListener("click", () => showTab("tabMonthly"));
 
+  customToggle.addEventListener("click", () => {
+    customToggle.hidden = true;
+    customWrap.hidden = false;
+    customInput.focus();
+  });
+
   pills.forEach((p) =>
     p.addEventListener("click", () => {
       selectedAmt = Number(p.dataset.amount);
       customInput.value = "";
+      if (!isMonthly) {
+        customWrap.hidden = true;
+        customToggle.hidden = false;
+      }
       pills.forEach((x) => x.setAttribute("aria-pressed", String(Number(x.dataset.amount) === selectedAmt)));
       errBox.textContent = "";
       resetCta();
