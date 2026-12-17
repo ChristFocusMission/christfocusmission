@@ -12,6 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 <style>
   :root{
     --indigo:#5B5BAA; --indigo-2:#7373C4; --indigo-deep:#2F2F6B;
@@ -95,6 +96,10 @@
   .rzp-zone{transition:opacity .2s}
   .rzp-wrap{display:flex;justify-content:center;min-height:48px;margin:4px 0}
   .rzp-wrap form{margin:0;padding:0;border:0;box-shadow:none;background:transparent}
+  .sub-cta-btn{width:100%;border:0;cursor:pointer;font:800 17px/1 "Nunito",sans-serif;padding:17px 22px;border-radius:14px;background:linear-gradient(180deg,var(--indigo-2),var(--indigo));color:#fff;box-shadow:0 12px 26px -10px rgba(91,91,170,.85),inset 0 -3px 0 rgba(0,0,0,.14);transition:transform .15s,box-shadow .15s}
+  .sub-cta-btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 16px 30px -10px rgba(91,91,170,.95),inset 0 -3px 0 rgba(0,0,0,.14)}
+  .sub-cta-btn:disabled{opacity:.65;cursor:wait;transform:none}
+  .sub-err{color:#B91C1C;font-size:13px;font-weight:700;text-align:center;margin-top:8px;min-height:18px}
   .alt-link{display:block;text-align:center;font-size:12.5px;color:var(--muted);margin-top:8px;text-decoration:underline;text-underline-offset:3px}
   .alt-link:hover{color:var(--indigo)}
 
@@ -239,14 +244,10 @@
         <a class="alt-link pay-link" id="payBtn" data-direct href="#give">Button not loading? Pay on Razorpay's secure page →</a>
       </div>
 
-      <!-- Razorpay Buttons (Monthly) -->
+      <!-- Razorpay Direct Checkout (Monthly — skips Razorpay plan checklist) -->
       <div id="monthlyPayArea" class="rzp-zone" hidden>
-        <div id="subWrap">
-          <div class="rzp-wrap sub-btn" data-amount="1000" hidden><form><script src="https://cdn.razorpay.com/static/widget/subscription-button.js" data-subscription_button_id="pl_TnRQk50Klw1Whp" data-button_theme="brand-color" async></script></form></div>
-          <div class="rzp-wrap sub-btn" data-amount="2000" hidden><form><script src="https://cdn.razorpay.com/static/widget/subscription-button.js" data-subscription_button_id="pl_TnRT0RFbQTZUgc" data-button_theme="brand-color" async></script></form></div>
-          <div class="rzp-wrap sub-btn" data-amount="5000"><form><script src="https://cdn.razorpay.com/static/widget/subscription-button.js" data-subscription_button_id="pl_TnRVLvTXWyxS3n" data-button_theme="brand-color" async></script></form></div>
-          <div class="rzp-wrap sub-btn" data-amount="10000" hidden><form><script src="https://cdn.razorpay.com/static/widget/subscription-button.js" data-subscription_button_id="pl_TnRXZUvDDr1Dwz" data-button_theme="brand-color" async></script></form></div>
-        </div>
+        <button type="button" id="subPayBtn" class="sub-cta-btn">Subscribe ₹5,000 / month →</button>
+        <div class="sub-err" id="subErr" role="alert"></div>
         <details class="terms-box">
           <summary>Monthly pledge terms &amp; privacy</summary>
           <ul>
@@ -462,13 +463,61 @@ function loop() {
   if (location.hash === "#monthly") showTab("tabMonthly");
 
   const pills = document.querySelectorAll(".amt-pill");
-  const subBtns = document.querySelectorAll("#subWrap .sub-btn");
+  const subBtn = $("subPayBtn");
+  const subErr = $("subErr");
+  let selectedAmt = 5000;
+  const resetSubBtn = () => {
+    subBtn.disabled = false;
+    subBtn.textContent = "Subscribe ₹" + fmt(selectedAmt) + " / month →";
+  };
   const pickAmount = (amt) => {
-    pills.forEach((p) => p.setAttribute("aria-pressed", String(p.dataset.amount === amt)));
-    subBtns.forEach((b) => (b.hidden = b.dataset.amount !== amt));
+    selectedAmt = Number(amt);
+    pills.forEach((p) => p.setAttribute("aria-pressed", String(Number(p.dataset.amount) === selectedAmt)));
+    if (subErr) subErr.textContent = "";
+    resetSubBtn();
   };
   pills.forEach((p) => p.addEventListener("click", () => pickAmount(p.dataset.amount)));
   pickAmount("5000");
+
+  subBtn.addEventListener("click", async () => {
+    if (!cit.checked) { warn.style.display = "block"; return; }
+    subErr.textContent = "";
+    subBtn.disabled = true;
+    subBtn.textContent = "Opening Razorpay…";
+    try {
+      const res = await fetch(API_BASE + "/api/subscriptions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ amount: selectedAmt }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.subscription_id) throw new Error(data.error || "Could not start subscription");
+      if (typeof Razorpay !== "function") throw new Error("Razorpay failed to load. Please refresh and try again.");
+      const rzp = new Razorpay({
+        key: data.key_id,
+        subscription_id: data.subscription_id,
+        name: "Christ Focus Mission",
+        description: "Music for Every Child · ₹" + fmt(selectedAmt) + "/month",
+        image: "https://www.christfocusmission.org/kingdavid/assets/cfm-logo.png",
+        theme: { color: "#5B5BAA" },
+        handler: () => {
+          resetSubBtn();
+          thankYou();
+          setTimeout(poll, 3000);
+          setTimeout(poll, 8000);
+        },
+        modal: { ondismiss: resetSubBtn },
+      });
+      rzp.on("payment.failed", (resp) => {
+        subErr.textContent = resp?.error?.description || "Payment was not completed. Please try again.";
+        resetSubBtn();
+      });
+      rzp.open();
+    } catch (e) {
+      subErr.textContent = e.message || "Could not start subscription. Please try again.";
+      resetSubBtn();
+    }
+  });
 
   const cit = $("tickCitizenship"), box = $("declareBox"), warn = $("warnBox");
   const zones = [$("oncePayArea"), $("monthlyPayArea")];
