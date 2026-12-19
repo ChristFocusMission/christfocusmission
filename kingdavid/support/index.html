@@ -164,6 +164,7 @@
 
   @media (max-width:880px){
     .wrap{padding:0 14px}
+    .bg-wall video{object-fit:contain;object-position:center center;transform:scale(1.85);transform-origin:center center}
     nav{padding:8px 0}
     .brand{font-size:15.5px}
     .brand-mark{width:30px;height:30px}
@@ -251,8 +252,8 @@
     <!-- Right: Streamlined Payment Card -->
     <section class="give-card" id="give" aria-label="Contribute">
       <div class="tabs" role="tablist" aria-label="How would you like to give?">
-        <button class="tab" role="tab" id="tabOnce" aria-selected="true" aria-controls="panelOnce">Give once</button>
-        <button class="tab" role="tab" id="tabMonthly" aria-selected="false" aria-controls="panelMonthly">Give monthly</button>
+        <button class="tab" role="tab" id="tabMonthly" aria-selected="true" aria-controls="panelMonthly">Give monthly</button>
+        <button class="tab" role="tab" id="tabOnce" aria-selected="false" aria-controls="panelOnce">Give once</button>
       </div>
 
       <!-- Amount Pills (Give once: 1k/5k/10k/25k, Give monthly: 1k/2k/5k/10k) -->
@@ -563,8 +564,8 @@ function loop() {
     resetCta();
   });
 
-  if (location.hash === "#monthly") showTab("tabMonthly");
-  else showTab("tabOnce");
+  if (location.hash === "#once") showTab("tabOnce");
+  else showTab("tabMonthly");
 
   ctaBtn.addEventListener("click", async () => {
     const amt = activeAmount();
