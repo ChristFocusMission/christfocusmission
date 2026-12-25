@@ -769,9 +769,34 @@
     }
   }
 
-  async function persistUserCredentials(user, remove) {
+  function withTimeout(promise, ms) {
+    return new Promise(function (resolve) {
+      var settled = false;
+      var timer = setTimeout(function () {
+        if (!settled) {
+          settled = true;
+          resolve(false);
+        }
+      }, ms);
+      promise.then(function (value) {
+        if (!settled) {
+          settled = true;
+          clearTimeout(timer);
+          resolve(value);
+        }
+      }).catch(function () {
+        if (!settled) {
+          settled = true;
+          clearTimeout(timer);
+          resolve(false);
+        }
+      });
+    });
+  }
+
+  function persistUserCredentials(user, remove) {
     syncCrmLocalUser(user, remove);
-    await syncFirebaseUser(user, remove);
+    withTimeout(syncFirebaseUser(user, remove), 2500);
   }
 
   async function migrateAndSeedPasswords(parsed) {
@@ -1038,7 +1063,7 @@
         toast('User added with a login password');
       }
       saveState();
-      await persistUserCredentials(payload, false);
+      persistUserCredentials(payload, false);
       closeModal('user-modal');
       renderAll();
     });
@@ -1059,7 +1084,7 @@
         return user.id === id ? updated : user;
       });
       saveState();
-      await persistUserCredentials(updated, false);
+      persistUserCredentials(updated, false);
       closeModal('password-modal');
       renderAll();
       toast('Password updated for ' + updated.name);
