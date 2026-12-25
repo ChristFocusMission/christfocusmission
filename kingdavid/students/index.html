@@ -192,7 +192,6 @@
           <div class="page-intro">
             <p>Record monthly billing, one-time registration fees, exam fees, and other charges. Filter the view and summary cards by fee type and month.</p>
           </div>
-          <div class="stats" id="fees-stats"></div>
           <div class="toolbar">
             <div class="toolbar-left">
               <div class="field">
@@ -220,6 +219,7 @@
               <button class="btn btn-primary" id="btn-record-fee" type="button">Record fee</button>
             </div>
           </div>
+          <div class="stats" id="fees-stats"></div>
           <p class="help" id="fees-help">Paid means the full fee is collected. Partial means some amount is paid and a balance remains. Monthly Fee is the default view for monthly billing. Registration Fee is one-time per student.</p>
           <div class="student-list" id="fees-list"></div>
           <div class="empty card hidden" id="fees-empty">
@@ -390,7 +390,7 @@
         <p class="help" id="payment-student-label"></p>
       </div>
       <input type="hidden" id="payment-student-id">
-      <div class="form-grid">
+      <div class="form-grid payment-grid">
         <div class="full" id="payment-student-field">
           <label for="payment-student-select">Student</label>
           <select id="payment-student-select"></select>

@@ -251,7 +251,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 .btn-ghost:hover { border-color: var(--indigo); color: var(--indigo); }
 .btn-danger { background: var(--absent-bg); color: var(--absent); }
-.btn-sm { padding: 8px 12px; font-size: 13px; border-radius: 10px; }
+.btn-sm { padding: 8px 12px; font-size: 13px; border-radius: 10px; min-height: 36px; }
 
 .search, select, textarea,
 input[type="text"], input[type="tel"], input[type="date"], input[type="month"],
@@ -279,6 +279,8 @@ label { display: block; font-weight: 700; font-size: 12px; color: var(--ink-2); 
   grid-template-columns: 1fr 1fr;
   gap: 14px;
 }
+.form-grid > * { min-width: 0; }
+.form-grid input, .form-grid select, .form-grid textarea { min-width: 0; max-width: 100%; }
 .form-grid .full { grid-column: 1 / -1; }
 
 .card {
@@ -463,12 +465,29 @@ tbody tr:hover { background: #F8F9FD; }
   border-radius: 22px;
   padding: 24px;
   max-height: 90vh;
-  overflow: auto;
+  overflow: hidden;
   box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+}
+.modal .form-grid {
+  overflow: auto;
+  min-height: 0;
+  flex: 1 1 auto;
+  padding: 2px 2px 10px;
 }
 .modal-head { margin-bottom: 16px; }
 .modal h2 { margin-bottom: 6px; font-size: 24px; }
-.modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; flex-wrap: wrap; }
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 18px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  background: var(--paper);
+  padding-top: 12px;
+}
 
 .toast {
   position: fixed;
@@ -586,8 +605,14 @@ footer strong { color: var(--ink); }
 }
 
 @media (max-width: 560px) {
-  .form-grid, .stats { grid-template-columns: 1fr; }
+  .form-grid { grid-template-columns: 1fr; }
+  .stats { grid-template-columns: 1fr 1fr; }
+  .payment-grid { grid-template-columns: 1fr; }
+  .stat b { font-size: 22px; }
   .topbar { padding-top: 12px; padding-bottom: 12px; }
+  .btn, .btn-sm { min-height: 44px; }
+  .modal { padding: 18px 16px 12px; max-height: 92vh; }
+  .modal-actions .btn { flex: 1 1 auto; }
 }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }

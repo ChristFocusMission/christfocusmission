@@ -1067,16 +1067,17 @@
     });
 
     const typeLabel = selectedType === "all" ? "All fee types" : feeTypeLabel(selectedType);
+    const outstandingLabel = selectedType === "registration" ? "pending" : "unpaid";
     els.feesStats.innerHTML =
       "<div class='stat'><b>" + formatINR(expected) + "</b><span>Total expected · " + escapeHtml(typeLabel) + "</span></div>" +
       "<div class='stat'><b>" + formatINR(collected) + "</b><span>Total collected</span></div>" +
       "<div class='stat'><b>" + formatINR(Math.max(0, expected - collected)) + "</b><span>Pending balance</span></div>" +
-      "<div class='stat'><b>" + paidCount + " paid · " + unpaidCount + " unpaid</b><span>Paid vs unpaid</span></div>";
+      "<div class='stat'><b>" + paidCount + " paid · " + unpaidCount + " " + outstandingLabel + "</b><span>Paid vs " + outstandingLabel + "</span></div>";
 
     if (selectedType === "registration") {
       els.feesHelp.textContent = "Registration Fee is one-time per student. Paid means the full registration fee is collected. Pending means the fee is still due. Month filters the payment history; unpaid registration fees stay visible.";
     } else if (selectedType === "exam" || selectedType === "other") {
-      els.feesHelp.textContent = "Use Record fee to add a " + feeTypeLabel(selectedType) + " for the selected month. Paid means the full amount is collected. Partial means a balance remains.";
+      els.feesHelp.textContent = "Use Record fee to add " + (selectedType === "exam" ? "an Exam Fee" : "an Other fee") + " for the selected month. Paid means the full amount is collected. Partial means a balance remains.";
     } else if (selectedType === "all") {
       els.feesHelp.textContent = "All fee types for the selected month are included, plus each student’s one-time Registration Fee. Paid means the full amount is collected. Partial means a balance remains.";
     } else {
@@ -1111,7 +1112,7 @@
     } else if (selectedType === "exam" || selectedType === "other") {
       const recorded = students.filter((student) => feeRecord(student.id, month, selectedType));
       if (!recorded.length) {
-        els.feesList.innerHTML = "<div class='empty card'><h3>No " + escapeHtml(feeTypeLabel(selectedType).toLowerCase()) + " recorded</h3><p>Use Record fee to add a " + escapeHtml(feeTypeLabel(selectedType).toLowerCase()) + " for " + escapeHtml(formatMonth(month)) + ".</p></div>";
+        els.feesList.innerHTML = "<div class='empty card'><h3>No " + escapeHtml(feeTypeLabel(selectedType).toLowerCase()) + " recorded</h3><p>Use Record fee to add " + (selectedType === "exam" ? "an exam fee" : "an other fee") + " for " + escapeHtml(formatMonth(month)) + ".</p></div>";
       } else {
         els.feesList.innerHTML = recorded.map((student) => renderFeeCard(student, month, selectedType)).join("");
       }
