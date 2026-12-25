@@ -329,16 +329,18 @@
           <input id="student-name" type="text" required maxlength="80" autocomplete="name">
         </div>
         <div>
-          <label for="student-instrument">Instrument</label>
-          <input id="student-instrument" type="text" list="instrument-options" maxlength="60" placeholder="Electronic Keyboard">
-          <datalist id="instrument-options">
-            <option value="Electronic Keyboard"></option>
-            <option value="Piano"></option>
-            <option value="Guitar"></option>
-            <option value="Violin"></option>
-            <option value="Vocals"></option>
-            <option value="Drums"></option>
-          </datalist>
+          <label for="student-instrument-select">Instrument / class</label>
+          <select id="student-instrument-select">
+            <option value="Electronic Keyboard">Electronic Keyboard</option>
+            <option value="Piano">Piano</option>
+            <option value="Drums">Drums</option>
+            <option value="Guitar">Guitar</option>
+            <option value="Singing">Singing</option>
+            <option value="Flute">Flute</option>
+            <option value="Violin">Violin</option>
+            <option value="Ukulele">Ukulele</option>
+            <option value="__custom__">Custom / other</option>
+          </select>
         </div>
         <div>
           <label for="student-grade">Grade</label>
@@ -354,6 +356,10 @@
             <option value="Grade 7">Grade 7</option>
             <option value="Grade 8">Grade 8</option>
           </select>
+        </div>
+        <div class="full hidden" id="student-instrument-custom-wrap">
+          <label for="student-instrument">Custom instrument / class</label>
+          <input id="student-instrument" type="text" maxlength="60" placeholder="e.g. Tabla, Recorder, Music theory">
         </div>
         <div>
           <label for="student-parent">Parent / Guardian name</label>

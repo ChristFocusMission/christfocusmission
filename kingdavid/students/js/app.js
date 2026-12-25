@@ -11,6 +11,8 @@
   const PAYMENT_METHODS = ["UPI", "Cash", "Bank Transfer"];
   const RATINGS = ["needs-practice", "improving", "good", "mastered"];
   const FEE_TYPES = ["monthly", "registration", "exam", "other"];
+  const INSTRUMENTS = ["Electronic Keyboard", "Piano", "Drums", "Guitar", "Singing", "Flute", "Violin", "Ukulele"];
+  const CUSTOM_INSTRUMENT = "__custom__";
   const PAGE_TITLES = {
     roster: "Student Roster",
     attendance: "Take Attendance",
@@ -473,11 +475,38 @@
     els.rosterBody.closest("table").classList.toggle("hidden", empty);
   }
 
+  function setInstrumentFields(instrument) {
+    const value = String(instrument || "").trim();
+    if (!value || INSTRUMENTS.includes(value)) {
+      els.studentInstrumentSelect.value = value || "Electronic Keyboard";
+      els.studentInstrumentCustomWrap.classList.add("hidden");
+      els.studentInstrument.value = "";
+      return;
+    }
+    els.studentInstrumentSelect.value = CUSTOM_INSTRUMENT;
+    els.studentInstrumentCustomWrap.classList.remove("hidden");
+    els.studentInstrument.value = value;
+  }
+
+  function syncInstrumentCustomField() {
+    const custom = els.studentInstrumentSelect.value === CUSTOM_INSTRUMENT;
+    els.studentInstrumentCustomWrap.classList.toggle("hidden", !custom);
+    if (custom) els.studentInstrument.focus();
+    else els.studentInstrument.value = "";
+  }
+
+  function selectedInstrument() {
+    if (els.studentInstrumentSelect.value === CUSTOM_INSTRUMENT) {
+      return els.studentInstrument.value.trim();
+    }
+    return els.studentInstrumentSelect.value;
+  }
+
   function openStudentModal(student) {
     els.studentModalTitle.textContent = student ? "Edit student" : "Add student";
     els.studentId.value = student ? student.id : "";
     els.studentName.value = student ? student.name : "";
-    els.studentInstrument.value = student ? student.instrument : "Electronic Keyboard";
+    setInstrumentFields(student ? student.instrument : "Electronic Keyboard");
     els.studentGrade.value = student ? student.grade : "";
     els.studentParent.value = student ? student.parentName : "";
     els.studentPhone.value = student ? student.phone : "";
@@ -491,6 +520,7 @@
   function closeStudentModal() {
     els.studentModal.classList.remove("open");
     els.studentForm.reset();
+    els.studentInstrumentCustomWrap.classList.add("hidden");
   }
 
   function readOptionalAmount(input, label) {
@@ -515,9 +545,14 @@
     if (!monthly.ok) return;
     const registration = readOptionalAmount(els.studentRegistrationFee, "registration fee");
     if (!registration.ok) return;
+    const instrument = selectedInstrument();
+    if (els.studentInstrumentSelect.value === CUSTOM_INSTRUMENT && !instrument) {
+      toast("Enter a custom instrument or class.");
+      return;
+    }
     const payload = {
       name: name,
-      instrument: els.studentInstrument.value.trim(),
+      instrument: instrument,
       grade: els.studentGrade.value.trim(),
       parentName: els.studentParent.value.trim(),
       phone: els.studentPhone.value.trim(),
@@ -1570,6 +1605,8 @@
     els.studentModalTitle = $("student-modal-title");
     els.studentId = $("student-id");
     els.studentName = $("student-name");
+    els.studentInstrumentSelect = $("student-instrument-select");
+    els.studentInstrumentCustomWrap = $("student-instrument-custom-wrap");
     els.studentInstrument = $("student-instrument");
     els.studentGrade = $("student-grade");
     els.studentParent = $("student-parent");
@@ -1640,6 +1677,7 @@
 
     $("btn-add-student").addEventListener("click", () => openStudentModal(null));
     $("btn-cancel-student").addEventListener("click", closeStudentModal);
+    els.studentInstrumentSelect.addEventListener("change", syncInstrumentCustomField);
     els.studentForm.addEventListener("submit", saveStudent);
     els.studentModal.addEventListener("click", (event) => {
       if (event.target === els.studentModal) closeStudentModal();
