@@ -4,264 +4,324 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#5B5BAA">
+  <meta name="theme-color" content="#4A4B8C">
   <title>King David Music Class · Attendance, Fees &amp; Progress · Christ Focus Mission</title>
   <meta name="description" content="Attendance, fees, and lesson progress tracker for the King David Music Class of Christ Focus Mission.">
   <link rel="icon" href="/kingdavid/assets/cfm-logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/kingdavid/students/css/styles.css">
 </head>
 <body>
-  <nav class="nav">
-    <div class="wrap">
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Class tracker navigation">
       <a class="brand" href="/kingdavid/students/">
         <img src="/kingdavid/assets/cfm-logo.png" alt="Christ Focus Mission">
-        <span>King David Music Class<small>Christ Focus Mission · Attendance, Fees &amp; Progress</small></span>
+        <span>
+          King David Music Class
+          <small>Christ Focus Mission</small>
+        </span>
       </a>
-      <a class="nav-home" href="/kingdavid/">King David Project</a>
-    </div>
-  </nav>
-
-  <header class="hero-bar">
-    <div class="wrap">
-      <span class="eyebrow">♪ Class records</span>
-      <h1>King David Music Class</h1>
-      <p>Keep the student roster, mark each class, track monthly fees, and log lesson progress for Christ Focus Mission. Records stay on this device until you export a backup.</p>
-    </div>
-  </header>
-
-  <div class="wrap">
-    <div class="tabs" role="tablist" aria-label="Class tracker sections">
-      <button class="tab" role="tab" id="tab-roster" aria-controls="panel-roster" aria-selected="true">Student Roster</button>
-      <button class="tab" role="tab" id="tab-attendance" aria-controls="panel-attendance" aria-selected="false">Take Attendance</button>
-      <button class="tab" role="tab" id="tab-history" aria-controls="panel-history" aria-selected="false">History &amp; Summary</button>
-      <button class="tab" role="tab" id="tab-fees" aria-controls="panel-fees" aria-selected="false">Fees</button>
-      <button class="tab" role="tab" id="tab-progress" aria-controls="panel-progress" aria-selected="false">Progress Log</button>
-      <button class="tab" role="tab" id="tab-backup" aria-controls="panel-backup" aria-selected="false">Backup</button>
-    </div>
-
-    <section class="panel active" id="panel-roster" role="tabpanel" aria-labelledby="tab-roster">
-      <div class="toolbar">
-        <div class="toolbar-left">
-          <input class="search" id="roster-search" type="search" placeholder="Search students" aria-label="Search students">
-          <select id="roster-filter" aria-label="Filter roster">
-            <option value="active">Active students</option>
-            <option value="archived">Archived students</option>
-            <option value="all">All students</option>
-          </select>
-        </div>
-        <div class="toolbar-right">
-          <button class="btn btn-primary" id="btn-add-student" type="button">Add student</button>
-        </div>
-      </div>
-      <div class="card table-wrap" id="roster-table-wrap">
-        <table class="stack-table roster-table">
-          <thead>
-            <tr>
-              <th>Student</th>
-              <th>Instrument / Grade</th>
-              <th>Parent / Guardian</th>
-              <th>Phone</th>
-              <th>Monthly fee</th>
-              <th>Status</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody id="roster-body"></tbody>
-        </table>
-        <div class="empty hidden" id="roster-empty">
-          <h3>No students yet</h3>
-          <p>Add the first student to start taking attendance and tracking fees for King David Music Class.</p>
-        </div>
-      </div>
-    </section>
-
-    <section class="panel" id="panel-attendance" role="tabpanel" aria-labelledby="tab-attendance">
-      <div class="toolbar">
-        <div class="toolbar-left">
-          <div>
-            <label for="session-date">Class date</label>
-            <input id="session-date" type="date">
-          </div>
-        </div>
-        <div class="toolbar-right">
-          <button class="btn btn-ghost" id="btn-mark-all-present" type="button">Mark all present</button>
-          <button class="btn btn-primary" id="btn-save-attendance" type="button">Save attendance</button>
-        </div>
-      </div>
-      <div class="card" style="margin-bottom:16px">
-        <label for="session-note">Session note (optional)</label>
-        <textarea id="session-note" rows="2" placeholder="e.g. Exam practice, holiday class, guest teacher"></textarea>
-        <p class="help" style="margin:10px 0 0">Each student card also has a lesson log for this class date: what was taught, a progress rating, and homework.</p>
-      </div>
-      <div class="student-list" id="attendance-list"></div>
-      <div class="empty card hidden" id="attendance-empty">
-        <h3>Add students first</h3>
-        <p>The attendance sheet appears here once the roster has active students.</p>
-      </div>
-    </section>
-
-    <section class="panel" id="panel-history" role="tabpanel" aria-labelledby="tab-history">
-      <div class="stats" id="history-stats"></div>
-      <div class="toolbar">
-        <div class="toolbar-left">
-          <div>
-            <label for="history-month">Month</label>
-            <input id="history-month" type="month">
-          </div>
-          <div>
-            <label for="history-student">Student</label>
-            <select id="history-student">
-              <option value="">All students</option>
-            </select>
-          </div>
-        </div>
-        <div class="toolbar-right">
-          <button class="btn btn-ghost" id="btn-clear-filters" type="button">Clear filters</button>
-        </div>
-      </div>
-      <p class="help">Attendance percentage counts Present and Late as attended. Excused classes are left out of the percentage. Absent classes count against attendance.</p>
-      <div class="card table-wrap" style="margin-bottom:16px">
-        <table class="stack-table summary-table">
-          <thead>
-            <tr>
-              <th>Student</th>
-              <th>Present</th>
-              <th>Late</th>
-              <th>Absent</th>
-              <th>Excused</th>
-              <th>Attendance</th>
-            </tr>
-          </thead>
-          <tbody id="summary-body"></tbody>
-        </table>
-        <div class="empty hidden" id="summary-empty">
-          <h3>No attendance to summarise</h3>
-          <p>Saved class sessions will appear here with each student’s attendance percentage.</p>
-        </div>
-      </div>
-      <h2 style="margin:8px 0 12px;font-size:24px">Past session logs</h2>
-      <div class="session-log" id="session-log"></div>
-      <div class="empty card hidden" id="sessions-empty">
-        <h3>No saved sessions</h3>
-        <p>Take attendance for a class date to build the session history.</p>
-      </div>
-    </section>
-
-    <section class="panel" id="panel-fees" role="tabpanel" aria-labelledby="tab-fees">
-      <div class="stats" id="fees-stats"></div>
-      <div class="toolbar">
-        <div class="toolbar-left">
-          <div>
-            <label for="fees-month">Month</label>
-            <input id="fees-month" type="month">
-          </div>
-          <div>
-            <label for="fees-student">Student fee history</label>
-            <select id="fees-student">
-              <option value="">All students</option>
-            </select>
-          </div>
-        </div>
-      </div>
-      <p class="help">Paid means the full monthly fee is collected. Partial means some amount is paid and a balance remains. Students without a monthly fee are listed separately and left out of the totals.</p>
-      <div class="student-list" id="fees-list"></div>
-      <div class="empty card hidden" id="fees-empty">
-        <h3>Add students first</h3>
-        <p>Set a monthly fee on the roster, then record payments here.</p>
-      </div>
-      <h2 style="margin:24px 0 12px;font-size:24px">Student fee history</h2>
-      <div class="card table-wrap">
-        <table class="stack-table fees-history-table">
-          <thead>
-            <tr>
-              <th>Student</th>
-              <th>Month</th>
-              <th>Due</th>
-              <th>Paid</th>
-              <th>Balance</th>
-              <th>Status</th>
-              <th>Payment</th>
-            </tr>
-          </thead>
-          <tbody id="fees-history-body"></tbody>
-        </table>
-        <div class="empty hidden" id="fees-history-empty">
-          <h3>No fee history yet</h3>
-          <p>Recorded payments and unpaid months will appear here for each student.</p>
-        </div>
-      </div>
-    </section>
-
-    <section class="panel" id="panel-progress" role="tabpanel" aria-labelledby="tab-progress">
-      <div class="toolbar">
-        <div class="toolbar-left">
-          <div>
-            <label for="progress-month">Month</label>
-            <input id="progress-month" type="month">
-          </div>
-          <div>
-            <label for="progress-student">Student</label>
-            <select id="progress-student">
-              <option value="">All students</option>
-            </select>
-          </div>
-        </div>
-        <div class="toolbar-right">
-          <button class="btn btn-ghost" id="btn-clear-progress-filters" type="button">Clear filters</button>
-          <button class="btn btn-primary" id="btn-add-progress" type="button">Add lesson log</button>
-        </div>
-      </div>
-      <p class="help">Lesson logs are listed newest first. Filter by student to see how that student has progressed over time.</p>
-      <div class="session-log" id="progress-log"></div>
-      <div class="empty card hidden" id="progress-empty">
-        <h3>No lesson logs yet</h3>
-        <p>Record what was taught while taking attendance, or add a lesson log here.</p>
-      </div>
-    </section>
-
-    <section class="panel" id="panel-backup" role="tabpanel" aria-labelledby="tab-backup">
-      <div class="note">This site is hosted as static pages, so class records are saved in this browser. Export a CSV for sharing and a JSON backup so records are never lost if the browser is cleared.</div>
-      <div class="card" style="margin-bottom:16px">
-        <h2 style="font-size:24px;margin-bottom:8px">Export</h2>
-        <p class="help">CSV files open in Excel or Google Sheets. JSON backup restores the full roster, attendance sessions, fee payments, and lesson logs.</p>
-        <div class="toolbar-right">
-          <button class="btn btn-primary" id="btn-export-csv" type="button">Export attendance CSV</button>
-          <button class="btn btn-primary" id="btn-export-fees-csv" type="button">Export fees CSV</button>
-          <button class="btn btn-primary" id="btn-export-progress-csv" type="button">Export progress CSV</button>
-          <button class="btn btn-sun" id="btn-export-json" type="button">Export JSON backup</button>
-        </div>
-      </div>
-      <div class="card">
-        <h2 style="font-size:24px;margin-bottom:8px">Import JSON backup</h2>
-        <p class="help">Importing replaces the records currently stored in this browser. Export a backup first if you need to keep them.</p>
-        <label for="import-json">Backup file</label>
-        <input id="import-json" type="file" accept="application/json,.json">
-        <div class="toolbar-right" style="margin-top:12px">
-          <button class="btn btn-ghost" id="btn-import-json" type="button">Import backup</button>
-        </div>
-      </div>
-    </section>
-  </div>
-
-  <footer>
-    <div class="wrap">
-      <div>
-        <strong style="color:var(--ink)">Christ Focus Mission</strong> · King David Music Class<br>
-        Records are stored on this device. Export a backup after each class.
-      </div>
-      <div>
-        <a href="/kingdavid/">King David Project</a> ·
+      <p class="sidebar-kicker">Class records</p>
+      <nav class="side-nav" role="tablist" aria-label="Class tracker sections">
+        <button class="tab" role="tab" id="tab-roster" aria-controls="panel-roster" aria-selected="true">
+          <span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="9.5" cy="7" r="3.5"/><path d="M20 8v6M17 11h6"/></svg></span>
+          Student Roster
+        </button>
+        <button class="tab" role="tab" id="tab-attendance" aria-controls="panel-attendance" aria-selected="false">
+          <span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M8 3.5v3M16 3.5v3M3.5 10h17"/><path d="m8.5 15 2 2 4.5-4.5"/></svg></span>
+          Take Attendance
+        </button>
+        <button class="tab" role="tab" id="tab-history" aria-controls="panel-history" aria-selected="false">
+          <span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15v-4M12 15V8M16 15v-6"/></svg></span>
+          History &amp; Summary
+        </button>
+        <button class="tab" role="tab" id="tab-fees" aria-controls="panel-fees" aria-selected="false">
+          <span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="6" width="17" height="12" rx="2.5"/><path d="M3.5 10h17"/><circle cx="16.5" cy="14" r="1.4"/></svg></span>
+          Fees
+        </button>
+        <button class="tab" role="tab" id="tab-progress" aria-controls="panel-progress" aria-selected="false">
+          <span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18V6l10 6-10 6z"/><path d="M5 6v12"/></svg></span>
+          Progress Log
+        </button>
+        <button class="tab" role="tab" id="tab-backup" aria-controls="panel-backup" aria-selected="false">
+          <span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 4v10"/><path d="m8 10 4 4 4-4"/><path d="M5 18h14"/></svg></span>
+          Backup
+        </button>
+      </nav>
+      <div class="sidebar-foot">
+        <a href="/kingdavid/">King David Project</a>
         <a href="/privacy/">Privacy Policy</a>
       </div>
+    </aside>
+    <div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
+
+    <div class="app-main">
+      <header class="topbar">
+        <button class="icon-btn" id="btn-menu" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <div class="topbar-copy">
+          <p class="eyebrow">Christ Focus Mission</p>
+          <h1 id="page-title">Student Roster</h1>
+        </div>
+        <a class="nav-home" href="/kingdavid/">King David Project</a>
+      </header>
+
+      <main class="content">
+        <section class="panel active" id="panel-roster" role="tabpanel" aria-labelledby="tab-roster">
+          <div class="page-intro">
+            <p>Keep the student roster, monthly fees, and one-time registration fees for King David Music Class. Records stay on this device until you export a backup.</p>
+          </div>
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <input class="search" id="roster-search" type="search" placeholder="Search students" aria-label="Search students">
+              <select id="roster-filter" aria-label="Filter roster">
+                <option value="active">Active students</option>
+                <option value="archived">Archived students</option>
+                <option value="all">All students</option>
+              </select>
+            </div>
+            <div class="toolbar-right">
+              <button class="btn btn-primary" id="btn-add-student" type="button">Add student</button>
+            </div>
+          </div>
+          <div class="card table-wrap" id="roster-table-wrap">
+            <table class="stack-table roster-table">
+              <thead>
+                <tr>
+                  <th>Student</th>
+                  <th>Instrument / Grade</th>
+                  <th>Parent / Guardian</th>
+                  <th>Phone</th>
+                  <th>Monthly fee</th>
+                  <th>Registration fee</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="roster-body"></tbody>
+            </table>
+            <div class="empty hidden" id="roster-empty">
+              <h3>No students yet</h3>
+              <p>Add the first student to start taking attendance and tracking fees for King David Music Class.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" id="panel-attendance" role="tabpanel" aria-labelledby="tab-attendance">
+          <div class="page-intro">
+            <p>Mark Present, Absent, Late, or Excused for each student, then save the class with an optional lesson log.</p>
+          </div>
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <div class="field">
+                <label for="session-date">Class date</label>
+                <input id="session-date" type="date">
+              </div>
+            </div>
+            <div class="toolbar-right">
+              <button class="btn btn-ghost" id="btn-mark-all-present" type="button">Mark all present</button>
+              <button class="btn btn-primary" id="btn-save-attendance" type="button">Save attendance</button>
+            </div>
+          </div>
+          <div class="card note-card">
+            <label for="session-note">Session note (optional)</label>
+            <textarea id="session-note" rows="2" placeholder="e.g. Exam practice, holiday class, guest teacher"></textarea>
+            <p class="help">Each student card also has a lesson log for this class date: what was taught, a progress rating, and homework.</p>
+          </div>
+          <div class="student-list" id="attendance-list"></div>
+          <div class="empty card hidden" id="attendance-empty">
+            <h3>Add students first</h3>
+            <p>The attendance sheet appears here once the roster has active students.</p>
+          </div>
+        </section>
+
+        <section class="panel" id="panel-history" role="tabpanel" aria-labelledby="tab-history">
+          <div class="page-intro">
+            <p>Review class counts, attendance percentages, and past session logs for King David Music Class.</p>
+          </div>
+          <div class="stats" id="history-stats"></div>
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <div class="field">
+                <label for="history-month">Month</label>
+                <input id="history-month" type="month">
+              </div>
+              <div class="field">
+                <label for="history-student">Student</label>
+                <select id="history-student">
+                  <option value="">All students</option>
+                </select>
+              </div>
+            </div>
+            <div class="toolbar-right">
+              <button class="btn btn-ghost" id="btn-clear-filters" type="button">Clear filters</button>
+            </div>
+          </div>
+          <p class="help">Attendance percentage counts Present and Late as attended. Excused classes are left out of the percentage. Absent classes count against attendance.</p>
+          <div class="card table-wrap" style="margin-bottom:16px">
+            <table class="stack-table summary-table">
+              <thead>
+                <tr>
+                  <th>Student</th>
+                  <th>Present</th>
+                  <th>Late</th>
+                  <th>Absent</th>
+                  <th>Excused</th>
+                  <th>Attendance</th>
+                </tr>
+              </thead>
+              <tbody id="summary-body"></tbody>
+            </table>
+            <div class="empty hidden" id="summary-empty">
+              <h3>No attendance to summarise</h3>
+              <p>Saved class sessions will appear here with each student’s attendance percentage.</p>
+            </div>
+          </div>
+          <h2 class="section-title">Past session logs</h2>
+          <div class="session-log" id="session-log"></div>
+          <div class="empty card hidden" id="sessions-empty">
+            <h3>No saved sessions</h3>
+            <p>Take attendance for a class date to build the session history.</p>
+          </div>
+        </section>
+
+        <section class="panel" id="panel-fees" role="tabpanel" aria-labelledby="tab-fees">
+          <div class="page-intro">
+            <p>Record monthly billing, one-time registration fees, exam fees, and other charges. Filter the view and summary cards by fee type and month.</p>
+          </div>
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <div class="field">
+                <label for="fees-month">Month</label>
+                <input id="fees-month" type="month">
+              </div>
+              <div class="field">
+                <label for="fees-type">Fee type</label>
+                <select id="fees-type">
+                  <option value="all">All</option>
+                  <option value="monthly" selected>Monthly Fee</option>
+                  <option value="registration">Registration Fee</option>
+                  <option value="exam">Exam Fee</option>
+                  <option value="other">Other</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="fees-student">Student fee history</label>
+                <select id="fees-student">
+                  <option value="">All students</option>
+                </select>
+              </div>
+            </div>
+            <div class="toolbar-right">
+              <button class="btn btn-primary" id="btn-record-fee" type="button">Record fee</button>
+            </div>
+          </div>
+          <div class="stats" id="fees-stats"></div>
+          <p class="help" id="fees-help">Paid means the full fee is collected. Partial means some amount is paid and a balance remains. Monthly Fee is the default view for monthly billing. Registration Fee is one-time per student.</p>
+          <div class="student-list" id="fees-list"></div>
+          <div class="empty card hidden" id="fees-empty">
+            <h3>Add students first</h3>
+            <p>Set a monthly fee or registration fee on the roster, then record payments here.</p>
+          </div>
+          <h2 class="section-title">Student fee history</h2>
+          <div class="card table-wrap">
+            <table class="stack-table fees-history-table">
+              <thead>
+                <tr>
+                  <th>Student</th>
+                  <th>Fee type</th>
+                  <th>Month</th>
+                  <th>Due</th>
+                  <th>Paid</th>
+                  <th>Balance</th>
+                  <th>Status</th>
+                  <th>Payment</th>
+                </tr>
+              </thead>
+              <tbody id="fees-history-body"></tbody>
+            </table>
+            <div class="empty hidden" id="fees-history-empty">
+              <h3>No fee history yet</h3>
+              <p>Recorded payments and unpaid fees will appear here for each student.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" id="panel-progress" role="tabpanel" aria-labelledby="tab-progress">
+          <div class="page-intro">
+            <p>Lesson logs are listed newest first. Filter by student to see how that student has progressed over time.</p>
+          </div>
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <div class="field">
+                <label for="progress-month">Month</label>
+                <input id="progress-month" type="month">
+              </div>
+              <div class="field">
+                <label for="progress-student">Student</label>
+                <select id="progress-student">
+                  <option value="">All students</option>
+                </select>
+              </div>
+            </div>
+            <div class="toolbar-right">
+              <button class="btn btn-ghost" id="btn-clear-progress-filters" type="button">Clear filters</button>
+              <button class="btn btn-primary" id="btn-add-progress" type="button">Add lesson log</button>
+            </div>
+          </div>
+          <div class="session-log" id="progress-log"></div>
+          <div class="empty card hidden" id="progress-empty">
+            <h3>No lesson logs yet</h3>
+            <p>Record what was taught while taking attendance, or add a lesson log here.</p>
+          </div>
+        </section>
+
+        <section class="panel" id="panel-backup" role="tabpanel" aria-labelledby="tab-backup">
+          <div class="note">This site is hosted as static pages, so class records are saved in this browser. Export a CSV for sharing and a JSON backup so records are never lost if the browser is cleared.</div>
+          <div class="card backup-card">
+            <h2>Export</h2>
+            <p class="help">CSV files open in Excel or Google Sheets. JSON backup restores the full roster, attendance sessions, fee payments, and lesson logs, including older backups.</p>
+            <div class="toolbar-right">
+              <button class="btn btn-primary" id="btn-export-csv" type="button">Export attendance CSV</button>
+              <button class="btn btn-primary" id="btn-export-fees-csv" type="button">Export fees CSV</button>
+              <button class="btn btn-primary" id="btn-export-progress-csv" type="button">Export progress CSV</button>
+              <button class="btn btn-sun" id="btn-export-json" type="button">Export JSON backup</button>
+            </div>
+          </div>
+          <div class="card backup-card">
+            <h2>Import JSON backup</h2>
+            <p class="help">Importing replaces the records currently stored in this browser. Export a backup first if you need to keep them. Older backups without fee types load as Monthly Fee records.</p>
+            <label for="import-json">Backup file</label>
+            <input id="import-json" type="file" accept="application/json,.json">
+            <div class="toolbar-right" style="margin-top:12px">
+              <button class="btn btn-ghost" id="btn-import-json" type="button">Import backup</button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer>
+        <div>
+          <strong>Christ Focus Mission</strong> · King David Music Class<br>
+          Records are stored on this device. Export a backup after each class.
+        </div>
+        <div>
+          <a href="/kingdavid/">King David Project</a> ·
+          <a href="/privacy/">Privacy Policy</a>
+        </div>
+      </footer>
     </div>
-  </footer>
+  </div>
 
   <div class="modal-backdrop" id="student-modal" role="dialog" aria-modal="true" aria-labelledby="student-modal-title">
     <form class="modal" id="student-form">
-      <h2 id="student-modal-title">Add student</h2>
+      <div class="modal-head">
+        <h2 id="student-modal-title">Add student</h2>
+        <p class="help">Monthly fee is used for monthly billing. Registration fee is a one-time charge.</p>
+      </div>
       <input type="hidden" id="student-id">
       <div class="form-grid">
         <div class="full">
@@ -269,16 +329,18 @@
           <input id="student-name" type="text" required maxlength="80" autocomplete="name">
         </div>
         <div>
-          <label for="student-instrument">Instrument</label>
-          <input id="student-instrument" type="text" list="instrument-options" maxlength="60" placeholder="Electronic Keyboard">
-          <datalist id="instrument-options">
-            <option value="Electronic Keyboard"></option>
-            <option value="Piano"></option>
-            <option value="Guitar"></option>
-            <option value="Violin"></option>
-            <option value="Vocals"></option>
-            <option value="Drums"></option>
-          </datalist>
+          <label for="student-instrument-select">Instrument / class</label>
+          <select id="student-instrument-select">
+            <option value="Electronic Keyboard">Electronic Keyboard</option>
+            <option value="Piano">Piano</option>
+            <option value="Drums">Drums</option>
+            <option value="Guitar">Guitar</option>
+            <option value="Singing">Singing</option>
+            <option value="Flute">Flute</option>
+            <option value="Violin">Violin</option>
+            <option value="Ukulele">Ukulele</option>
+            <option value="__custom__">Custom / other</option>
+          </select>
         </div>
         <div>
           <label for="student-grade">Grade</label>
@@ -295,6 +357,10 @@
             <option value="Grade 8">Grade 8</option>
           </select>
         </div>
+        <div class="full hidden" id="student-instrument-custom-wrap">
+          <label for="student-instrument">Custom instrument / class</label>
+          <input id="student-instrument" type="text" maxlength="60" placeholder="e.g. Tabla, Recorder, Music theory">
+        </div>
         <div>
           <label for="student-parent">Parent / Guardian name</label>
           <input id="student-parent" type="text" maxlength="80">
@@ -306,6 +372,10 @@
         <div>
           <label for="student-fee">Monthly fee (₹, optional)</label>
           <input id="student-fee" type="number" min="0" step="1" inputmode="decimal" placeholder="e.g. 500">
+        </div>
+        <div>
+          <label for="student-registration-fee">Registration fee (₹, optional)</label>
+          <input id="student-registration-fee" type="number" min="0" step="1" inputmode="decimal" placeholder="e.g. 1000">
         </div>
         <div class="full">
           <label for="student-notes">Notes</label>
@@ -321,13 +391,32 @@
 
   <div class="modal-backdrop" id="payment-modal" role="dialog" aria-modal="true" aria-labelledby="payment-modal-title">
     <form class="modal" id="payment-form">
-      <h2 id="payment-modal-title">Record payment</h2>
+      <div class="modal-head">
+        <h2 id="payment-modal-title">Record payment</h2>
+        <p class="help" id="payment-student-label"></p>
+      </div>
       <input type="hidden" id="payment-student-id">
-      <p class="help" id="payment-student-label"></p>
-      <div class="form-grid">
+      <div class="form-grid payment-grid">
+        <div class="full" id="payment-student-field">
+          <label for="payment-student-select">Student</label>
+          <select id="payment-student-select"></select>
+        </div>
+        <div>
+          <label for="payment-fee-type">Fee type</label>
+          <select id="payment-fee-type">
+            <option value="monthly">Monthly Fee</option>
+            <option value="registration">Registration Fee</option>
+            <option value="exam">Exam Fee</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div id="payment-month-field">
+          <label for="payment-month">Month</label>
+          <input id="payment-month" type="month">
+        </div>
         <div>
           <label for="payment-due">Amount due (₹)</label>
-          <input id="payment-due" type="number" min="0" step="1" readonly>
+          <input id="payment-due" type="number" min="0" step="1">
         </div>
         <div>
           <label for="payment-amount">Amount paid (₹)</label>
@@ -361,7 +450,9 @@
 
   <div class="modal-backdrop" id="progress-modal" role="dialog" aria-modal="true" aria-labelledby="progress-modal-title">
     <form class="modal" id="progress-form">
-      <h2 id="progress-modal-title">Add lesson log</h2>
+      <div class="modal-head">
+        <h2 id="progress-modal-title">Add lesson log</h2>
+      </div>
       <input type="hidden" id="progress-id">
       <div class="form-grid">
         <div>
@@ -401,7 +492,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <noscript>
-    <div class="wrap" style="padding:24px 20px">
+    <div class="content">
       <p>Please enable JavaScript to use the King David Music Class attendance, fees, and progress tracker.</p>
     </div>
   </noscript>
