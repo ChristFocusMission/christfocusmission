@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#181A3A">
+  <title>Christ Focus Mission | Admin Portal</title>
+  <meta name="description" content="Admin portal for Christ Focus Mission product access, users, and launchpad.">
+  <link rel="icon" type="image/svg+xml" href="/admin/assets/cfm-icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="/admin/css/styles.css">
+</head>
+<body>
+  <div id="login-screen" class="login-screen">
+    <div class="login-card">
+      <div class="login-brand">
+        <img src="/admin/assets/cfm-icon.svg" alt="Christ Focus Mission">
+        <h1>Christ Focus Mission</h1>
+        <div class="eyebrow">Admin Portal</div>
+        <p>Sign in with a Christ Focus Mission administrator account to manage products and user access.</p>
+      </div>
+      <div id="login-error" class="login-alert hidden" role="alert"></div>
+      <form id="login-form">
+        <div class="field">
+          <label for="login-username">Username or email</label>
+          <input id="login-username" type="text" autocomplete="username" required placeholder="admin or your email">
+        </div>
+        <div class="field">
+          <label for="login-password">Password</label>
+          <input id="login-password" type="password" autocomplete="current-password" required placeholder="Enter password">
+        </div>
+        <div class="login-row">
+          <label>
+            <input id="login-remember" type="checkbox" checked>
+            Remember this device
+          </label>
+        </div>
+        <button class="btn btn-primary btn-block" type="submit">Sign in to Admin Portal</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="app-shell" class="hidden">
+    <header class="app-header">
+      <div class="header-inner">
+        <a class="brand" href="/admin/">
+          <img src="/admin/assets/cfm-icon.svg" alt="Christ Focus Mission">
+          <div>
+            <h1>Christ Focus Mission <span class="badge">Admin</span></h1>
+            <p>Product launchpad and user access</p>
+          </div>
+        </a>
+        <div class="header-actions">
+          <div class="user-chip">
+            <strong id="header-user-name">Administrator</strong>
+            <span id="header-user-role">Admin</span>
+          </div>
+          <button class="btn btn-ghost btn-sm" id="btn-logout" type="button">Sign out</button>
+        </div>
+      </div>
+      <nav class="nav-tabs" aria-label="Admin portal sections">
+        <button type="button" class="active" data-panel="launchpad">Launchpad</button>
+        <button type="button" data-panel="users">Users &amp; Access</button>
+        <button type="button" data-panel="products">Products</button>
+        <button type="button" data-panel="backup">Backup</button>
+      </nav>
+    </header>
+
+    <main class="wrap">
+      <div class="notice" id="storage-notice">
+        This Admin Portal is hosted as a static GitHub Pages site. User and product records are saved in this browser.
+        Export a JSON backup after changes. Real multi-user login enforcement across devices will need a backend such as Cloudflare Workers with D1, or Supabase.
+      </div>
+
+      <section class="stats" id="summary-cards" aria-label="Access summary"></section>
+
+      <section class="panel active" id="panel-launchpad">
+        <div class="section-head">
+          <div>
+            <h2>Product launchpad</h2>
+            <p>Open Christ Focus Mission products. Inactive products stay listed here for administrators.</p>
+          </div>
+        </div>
+        <div class="product-grid" id="launchpad-grid"></div>
+      </section>
+
+      <section class="panel" id="panel-users">
+        <div class="section-head">
+          <div>
+            <h2>Users and access</h2>
+            <p>Add people, set roles, and grant or revoke access to each product.</p>
+          </div>
+          <button class="btn btn-primary" id="btn-add-user" type="button">Add user</button>
+        </div>
+        <div class="toolbar">
+          <div class="toolbar-row">
+            <input id="user-search" type="search" placeholder="Search name, email, or phone" aria-label="Search users">
+            <select id="filter-product" aria-label="Filter by product access">
+              <option value="">All products</option>
+            </select>
+            <select id="filter-role" aria-label="Filter by role">
+              <option value="">All roles</option>
+              <option value="Admin">Admin</option>
+              <option value="Teacher">Teacher</option>
+              <option value="Staff">Staff</option>
+            </select>
+            <select id="filter-status" aria-label="Filter by status">
+              <option value="">All statuses</option>
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-card">
+          <table class="user-table">
+            <thead>
+              <tr>
+                <th>User</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Product access</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="users-body"></tbody>
+          </table>
+          <div class="empty hidden" id="users-empty">
+            <h3>No matching users</h3>
+            <p>Adjust the filters or add a user to get started.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-products">
+        <div class="section-head">
+          <div>
+            <h2>Product catalog</h2>
+            <p>Add future Christ Focus Mission products with a name, URL, description, and active status.</p>
+          </div>
+          <button class="btn btn-primary" id="btn-add-product" type="button">Add product</button>
+        </div>
+        <div class="product-grid" id="catalog-grid"></div>
+      </section>
+
+      <section class="panel" id="panel-backup">
+        <div class="section-head">
+          <div>
+            <h2>Backup and export</h2>
+            <p>Keep a copy of users and products. JSON restores the full portal. CSV is for spreadsheets.</p>
+          </div>
+        </div>
+        <div class="backup-grid">
+          <div class="card">
+            <h2>Export</h2>
+            <p>Download a JSON backup of every user and product, or a CSV of the user directory.</p>
+            <div class="card-actions">
+              <button class="btn btn-primary" id="btn-export-json" type="button">Export JSON backup</button>
+              <button class="btn btn-secondary" id="btn-export-csv" type="button">Export CSV</button>
+            </div>
+          </div>
+          <div class="card">
+            <h2>Import JSON backup</h2>
+            <p>Importing replaces the users and products currently stored in this browser. Export a backup first if you need to keep them.</p>
+            <div class="field">
+              <label for="import-json">Backup file</label>
+              <input id="import-json" type="file" accept="application/json,.json">
+            </div>
+            <div class="card-actions">
+              <button class="btn btn-ghost" id="btn-import-json" type="button">Import backup</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      Christ Focus Mission · Admin Portal · Records stay in this browser until a shared backend is connected.
+      <br>
+      <a href="/">Home</a> · <a href="/crm/">CRM</a> · <a href="/kingdavid/students">King David Music Class</a>
+    </footer>
+  </div>
+
+  <div class="modal-backdrop" id="user-modal" role="dialog" aria-modal="true" aria-labelledby="user-modal-title">
+    <form class="modal" id="user-form">
+      <h2 id="user-modal-title">Add user</h2>
+      <input type="hidden" id="user-id">
+      <div class="form-grid">
+        <div class="field full">
+          <label for="user-name">Name</label>
+          <input id="user-name" type="text" required maxlength="80" autocomplete="name">
+        </div>
+        <div class="field">
+          <label for="user-email">Email</label>
+          <input id="user-email" type="email" required maxlength="120" autocomplete="email">
+        </div>
+        <div class="field">
+          <label for="user-phone">Phone</label>
+          <input id="user-phone" type="tel" maxlength="24" autocomplete="tel">
+        </div>
+        <div class="field">
+          <label for="user-role">Role</label>
+          <select id="user-role" required>
+            <option value="Admin">Admin</option>
+            <option value="Teacher">Teacher</option>
+            <option value="Staff">Staff</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="user-status">Status</label>
+          <select id="user-status" required>
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label>Product access</label>
+          <div class="check-grid" id="user-access-grid"></div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" type="button" id="btn-cancel-user">Cancel</button>
+        <button class="btn btn-primary" type="submit">Save user</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="modal-backdrop" id="product-modal" role="dialog" aria-modal="true" aria-labelledby="product-modal-title">
+    <form class="modal" id="product-form">
+      <h2 id="product-modal-title">Add product</h2>
+      <input type="hidden" id="product-id">
+      <div class="form-grid">
+        <div class="field full">
+          <label for="product-name">Name</label>
+          <input id="product-name" type="text" required maxlength="80">
+        </div>
+        <div class="field full">
+          <label for="product-url">URL</label>
+          <input id="product-url" type="text" required maxlength="200" placeholder="/crm/ or https://www.christfocusmission.org/crm/">
+        </div>
+        <div class="field full">
+          <label for="product-description">Description</label>
+          <textarea id="product-description" rows="3" maxlength="280"></textarea>
+        </div>
+        <div class="full">
+          <label class="check-item">
+            <input id="product-active" type="checkbox" checked>
+            Active product
+          </label>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" type="button" id="btn-cancel-product">Cancel</button>
+        <button class="btn btn-primary" type="submit">Save product</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <noscript>
+    <div class="wrap">
+      <p>Please enable JavaScript to use the Christ Focus Mission Admin Portal.</p>
+    </div>
+  </noscript>
+  <script src="/admin/js/app.js"></script>
+</body>
+</html>
