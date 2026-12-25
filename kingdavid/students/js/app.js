@@ -6,9 +6,19 @@
   "use strict";
 
   const STORAGE_KEY = "christfocusmission_kingdavid_attendance_v1";
+  const STORE_VERSION = 4;
   const STATUSES = ["present", "absent", "late", "excused"];
   const PAYMENT_METHODS = ["UPI", "Cash", "Bank Transfer"];
   const RATINGS = ["needs-practice", "improving", "good", "mastered"];
+  const FEE_TYPES = ["monthly", "registration", "exam", "other"];
+  const PAGE_TITLES = {
+    roster: "Student Roster",
+    attendance: "Take Attendance",
+    history: "History & Summary",
+    fees: "Fees",
+    progress: "Progress Log",
+    backup: "Backup"
+  };
 
   const state = {
     students: [],
@@ -112,7 +122,7 @@
   }
 
   function emptyStore() {
-    return { version: 3, students: [], sessions: [], fees: [], progress: [] };
+    return { version: STORE_VERSION, students: [], sessions: [], fees: [], progress: [] };
   }
 
   function loadStore() {
@@ -127,6 +137,22 @@
     }
   }
 
+  function normalizeFeeType(value) {
+    const raw = String(value || "").trim().toLowerCase().replace(/[_-]+/g, " ");
+    if (raw === "registration" || raw === "registration fee") return "registration";
+    if (raw === "exam" || raw === "exam fee") return "exam";
+    if (raw === "other") return "other";
+    if (raw === "monthly" || raw === "monthly fee" || raw === "month") return "monthly";
+    return "monthly";
+  }
+
+  function feeTypeLabel(type) {
+    if (type === "registration") return "Registration Fee";
+    if (type === "exam") return "Exam Fee";
+    if (type === "other") return "Other";
+    return "Monthly Fee";
+  }
+
   function normalizeStore(data) {
     const store = emptyStore();
     if (!data || typeof data !== "object") return store;
@@ -135,9 +161,13 @@
     store.fees = Array.isArray(data.fees) ? data.fees.map(normalizeFee).filter(Boolean) : [];
     store.progress = Array.isArray(data.progress) ? data.progress.map(normalizeProgress).filter(Boolean) : [];
     store.sessions.sort((a, b) => b.date.localeCompare(a.date));
-    store.fees.sort((a, b) => b.month.localeCompare(a.month));
+    store.fees.sort(compareFees);
     store.progress.sort((a, b) => b.date.localeCompare(a.date) || a.studentId.localeCompare(b.studentId));
     return store;
+  }
+
+  function compareFees(a, b) {
+    return b.month.localeCompare(a.month) || a.feeType.localeCompare(b.feeType) || a.studentId.localeCompare(b.studentId);
   }
 
   function normalizeStudent(student) {
@@ -153,6 +183,7 @@
       phone: String(student.phone || "").trim(),
       notes: String(student.notes || "").trim(),
       monthlyFee: parseAmount(student.monthlyFee),
+      registrationFee: parseAmount(student.registrationFee),
       archived: Boolean(student.archived),
       createdAt: student.createdAt || new Date().toISOString(),
       updatedAt: student.updatedAt || new Date().toISOString()
@@ -182,7 +213,11 @@
   }
 
   function normalizeFee(fee) {
-    if (!fee || typeof fee !== "object" || !fee.studentId || !fee.month) return null;
+    if (!fee || typeof fee !== "object" || !fee.studentId) return null;
+    const feeType = normalizeFeeType(fee.feeType || fee.type);
+    const monthSource = fee.month || fee.paymentDate || "";
+    const month = String(monthSource).slice(0, 7);
+    if (!month && feeType !== "registration") return null;
     const amountPaid = parseAmount(fee.amountPaid);
     const amountDue = parseAmount(fee.amountDue);
     if (amountPaid === null && amountDue === null) return null;
@@ -190,7 +225,8 @@
     return {
       id: String(fee.id || uid("fee")),
       studentId: String(fee.studentId),
-      month: String(fee.month).slice(0, 7),
+      month: month || currentMonthISO(),
+      feeType: feeType,
       amountDue: amountDue === null ? 0 : amountDue,
       amountPaid: amountPaid === null ? 0 : amountPaid,
       paymentDate: String(fee.paymentDate || "").slice(0, 10),
@@ -219,7 +255,7 @@
 
   function saveStore() {
     const payload = {
-      version: 3,
+      version: STORE_VERSION,
       students: state.students,
       sessions: state.sessions,
       fees: state.fees,
@@ -240,8 +276,12 @@
     return state.sessions.find((s) => s.date === date) || null;
   }
 
-  function feeRecord(studentId, month) {
-    return state.fees.find((fee) => fee.studentId === studentId && fee.month === month) || null;
+  function feeRecord(studentId, month, feeType) {
+    const type = normalizeFeeType(feeType);
+    if (type === "registration") {
+      return state.fees.find((fee) => fee.studentId === studentId && fee.feeType === "registration") || null;
+    }
+    return state.fees.find((fee) => fee.studentId === studentId && fee.month === month && fee.feeType === type) || null;
   }
 
   function progressForStudentDate(studentId, date) {
@@ -260,11 +300,19 @@
     return Boolean(lesson && (lesson.taught || lesson.rating || lesson.notes));
   }
 
-  function feeSnapshot(student, month) {
-    const record = feeRecord(student.id, month);
-    const due = record ? record.amountDue : (student.monthlyFee || 0);
+  function defaultDue(student, feeType) {
+    if (feeType === "registration") return student.registrationFee || 0;
+    if (feeType === "monthly") return student.monthlyFee || 0;
+    return 0;
+  }
+
+  function feeSnapshot(student, month, feeType) {
+    const type = normalizeFeeType(feeType);
+    const record = feeRecord(student.id, month, type);
+    const due = record ? record.amountDue : defaultDue(student, type);
     const paid = record ? record.amountPaid : 0;
-    const hasFee = due > 0 || (student.monthlyFee && student.monthlyFee > 0);
+    const preset = defaultDue(student, type);
+    const hasFee = due > 0 || preset > 0 || Boolean(record);
     let status = "nofee";
     if (hasFee) {
       if (paid <= 0) status = "unpaid";
@@ -273,6 +321,8 @@
     }
     return {
       record: record,
+      feeType: type,
+      month: record ? record.month : month,
       due: due,
       paid: paid,
       balance: Math.max(0, due - paid),
@@ -283,11 +333,39 @@
     };
   }
 
-  function statusLabel(status) {
+  function registrationRosterStatus(student) {
+    const snap = feeSnapshot(student, currentMonthISO(), "registration");
+    if (snap.status === "nofee") return { status: "nofee", label: "—" };
+    if (snap.status === "paid") return { status: "paid", label: "Paid" };
+    return { status: "pending", label: "Pending" };
+  }
+
+  function statusLabel(status, feeType) {
     if (status === "paid") return "Paid";
     if (status === "partial") return "Partial";
-    if (status === "unpaid") return "Unpaid";
+    if (status === "unpaid") return feeType === "registration" ? "Pending" : "Unpaid";
+    if (status === "pending") return "Pending";
     return "No fee set";
+  }
+
+  function selectedFeesType() {
+    const value = els.feesType && els.feesType.value;
+    if (value === "all" || FEE_TYPES.includes(value)) return value;
+    return "monthly";
+  }
+
+  function feeTypesForView() {
+    const selected = selectedFeesType();
+    return selected === "all" ? FEE_TYPES.slice() : [selected];
+  }
+
+  function includeFeeInMonthView(snap, month, feeType) {
+    if (feeType === "registration") {
+      if (snap.status === "nofee" && !snap.record) return false;
+      return true;
+    }
+    if (snap.record) return snap.month === month;
+    return snap.status !== "nofee";
   }
 
   function filteredSessions() {
@@ -321,6 +399,18 @@
     return "low";
   }
 
+  function closeSidebar() {
+    els.sidebar.classList.remove("open");
+    els.sidebarBackdrop.hidden = true;
+    els.btnMenu.setAttribute("aria-expanded", "false");
+  }
+
+  function openSidebar() {
+    els.sidebar.classList.add("open");
+    els.sidebarBackdrop.hidden = false;
+    els.btnMenu.setAttribute("aria-expanded", "true");
+  }
+
   function setTab(name) {
     document.querySelectorAll(".tab").forEach((tab) => {
       const selected = tab.id === "tab-" + name;
@@ -329,6 +419,8 @@
     document.querySelectorAll(".panel").forEach((panel) => {
       panel.classList.toggle("active", panel.id === "panel-" + name);
     });
+    if (els.pageTitle) els.pageTitle.textContent = PAGE_TITLES[name] || "King David Music Class";
+    closeSidebar();
     if (name === "attendance") renderAttendance();
     if (name === "history") renderHistory();
     if (name === "roster") renderRoster();
@@ -344,7 +436,7 @@
         if (filter === "active" && student.archived) return false;
         if (filter === "archived" && !student.archived) return false;
         if (!query) return true;
-        const hay = [student.name, student.instrument, student.grade, student.parentName, student.phone, student.notes, student.monthlyFee]
+        const hay = [student.name, student.instrument, student.grade, student.parentName, student.phone, student.notes, student.monthlyFee, student.registrationFee]
           .join(" ")
           .toLowerCase();
         return hay.includes(query);
@@ -352,6 +444,10 @@
       .sort((a, b) => a.name.localeCompare(b.name));
 
     els.rosterBody.innerHTML = rows.map((student) => {
+      const registration = registrationRosterStatus(student);
+      const registrationCell = student.registrationFee
+        ? escapeHtml(formatINR(student.registrationFee)) + "<div class='fee-chip'><span class='badge badge-" + registration.status + "'>" + registration.label + "</span></div>"
+        : "—";
       return (
         "<tr>" +
           "<td data-label='Student'>" + escapeHtml(student.name) + (student.notes ? "<div class='muted'>" + escapeHtml(student.notes) + "</div>" : "") + "</td>" +
@@ -359,6 +455,7 @@
           "<td data-label='Parent / Guardian'>" + escapeHtml(student.parentName || "—") + "</td>" +
           "<td data-label='Phone'>" + escapeHtml(student.phone || "—") + "</td>" +
           "<td data-label='Monthly fee'>" + (student.monthlyFee ? escapeHtml(formatINR(student.monthlyFee)) : "—") + "</td>" +
+          "<td data-label='Registration fee'>" + registrationCell + "</td>" +
           "<td data-label='Status'><span class='badge " + (student.archived ? "badge-archived" : "badge-active") + "'>" + (student.archived ? "Archived" : "Active") + "</span></td>" +
           "<td data-label='Actions'><div class='row-actions'>" +
             "<button class='btn btn-ghost btn-sm' type='button' data-edit='" + escapeHtml(student.id) + "'>Edit</button>" +
@@ -385,6 +482,7 @@
     els.studentParent.value = student ? student.parentName : "";
     els.studentPhone.value = student ? student.phone : "";
     els.studentFee.value = student && student.monthlyFee ? String(student.monthlyFee) : "";
+    els.studentRegistrationFee.value = student && student.registrationFee ? String(student.registrationFee) : "";
     els.studentNotes.value = student ? student.notes : "";
     els.studentModal.classList.add("open");
     els.studentName.focus();
@@ -395,6 +493,17 @@
     els.studentForm.reset();
   }
 
+  function readOptionalAmount(input, label) {
+    const value = input.value.trim();
+    if (value === "") return { ok: true, amount: null };
+    const amount = parseAmount(value);
+    if (amount === null) {
+      toast("Enter a valid " + label + " in rupees.");
+      return { ok: false, amount: null };
+    }
+    return { ok: true, amount: amount };
+  }
+
   function saveStudent(event) {
     event.preventDefault();
     const name = els.studentName.value.trim();
@@ -402,12 +511,10 @@
       toast("Student name is required.");
       return;
     }
-    const feeValue = els.studentFee.value.trim();
-    const monthlyFee = feeValue === "" ? null : parseAmount(feeValue);
-    if (feeValue !== "" && monthlyFee === null) {
-      toast("Enter a valid monthly fee in rupees.");
-      return;
-    }
+    const monthly = readOptionalAmount(els.studentFee, "monthly fee");
+    if (!monthly.ok) return;
+    const registration = readOptionalAmount(els.studentRegistrationFee, "registration fee");
+    if (!registration.ok) return;
     const payload = {
       name: name,
       instrument: els.studentInstrument.value.trim(),
@@ -415,7 +522,8 @@
       parentName: els.studentParent.value.trim(),
       phone: els.studentPhone.value.trim(),
       notes: els.studentNotes.value.trim(),
-      monthlyFee: monthlyFee,
+      monthlyFee: monthly.amount,
+      registrationFee: registration.amount,
       updatedAt: new Date().toISOString()
     };
     const id = els.studentId.value;
@@ -529,7 +637,7 @@
         "<article class='student-card'>" +
           "<div class='student-head'>" +
             "<div><h3>" + escapeHtml(student.name) + "</h3><div class='muted'>" + escapeHtml(instrumentGrade(student)) + "</div></div>" +
-            "<span class='badge badge-" + (rec.status || "unmarked") + "'>" + (rec.status ? rec.status : "Unmarked") + "</span>" +
+            "<span class='badge badge-" + (rec.status || "unmarked") + "'>" + (rec.status ? rec.status.charAt(0).toUpperCase() + rec.status.slice(1) : "Unmarked") + "</span>" +
           "</div>" +
           "<div class='status-row'>" + buttons + "</div>" +
           "<div class='session-note'>" +
@@ -634,15 +742,16 @@
     state.progress.sort((a, b) => b.date.localeCompare(a.date) || a.studentId.localeCompare(b.studentId));
   }
 
+  function studentOptions(includeArchivedLabel) {
+    return state.students
+      .slice()
+      .sort((a, b) => a.name.localeCompare(b.name))
+      .map((student) => "<option value='" + escapeHtml(student.id) + "'>" + escapeHtml(student.name) + (includeArchivedLabel && student.archived ? " (archived)" : "") + "</option>");
+  }
+
   function fillStudentFilter() {
     const current = els.historyStudent.value;
-    const options = ['<option value="">All students</option>'].concat(
-      state.students
-        .slice()
-        .sort((a, b) => a.name.localeCompare(b.name))
-        .map((student) => "<option value='" + escapeHtml(student.id) + "'>" + escapeHtml(student.name) + (student.archived ? " (archived)" : "") + "</option>")
-    );
-    els.historyStudent.innerHTML = options.join("");
+    els.historyStudent.innerHTML = ['<option value="">All students</option>'].concat(studentOptions(true)).join("");
     if ([...els.historyStudent.options].some((opt) => opt.value === current)) {
       els.historyStudent.value = current;
     }
@@ -651,23 +760,14 @@
   function fillProgressStudentFilter() {
     if (!els.progressStudent) return;
     const current = els.progressStudent.value;
-    const options = ['<option value="">All students</option>'].concat(
-      state.students
-        .slice()
-        .sort((a, b) => a.name.localeCompare(b.name))
-        .map((student) => "<option value='" + escapeHtml(student.id) + "'>" + escapeHtml(student.name) + (student.archived ? " (archived)" : "") + "</option>")
-    );
-    els.progressStudent.innerHTML = options.join("");
+    els.progressStudent.innerHTML = ['<option value="">All students</option>'].concat(studentOptions(true)).join("");
     if ([...els.progressStudent.options].some((opt) => opt.value === current)) {
       els.progressStudent.value = current;
     }
   }
 
   function fillProgressEntryStudents(selectedId) {
-    const students = state.students.slice().sort((a, b) => a.name.localeCompare(b.name));
-    els.progressEntryStudent.innerHTML = students.map((student) =>
-      "<option value='" + escapeHtml(student.id) + "'>" + escapeHtml(student.name) + (student.archived ? " (archived)" : "") + "</option>"
-    ).join("");
+    els.progressEntryStudent.innerHTML = studentOptions(true).join("");
     if (selectedId && [...els.progressEntryStudent.options].some((opt) => opt.value === selectedId)) {
       els.progressEntryStudent.value = selectedId;
     }
@@ -802,15 +902,18 @@
   function fillFeesStudentFilter() {
     if (!els.feesStudent) return;
     const current = els.feesStudent.value;
-    const options = ['<option value="">All students</option>'].concat(
-      state.students
-        .slice()
-        .sort((a, b) => a.name.localeCompare(b.name))
-        .map((student) => "<option value='" + escapeHtml(student.id) + "'>" + escapeHtml(student.name) + (student.archived ? " (archived)" : "") + "</option>")
-    );
-    els.feesStudent.innerHTML = options.join("");
+    els.feesStudent.innerHTML = ['<option value="">All students</option>'].concat(studentOptions(true)).join("");
     if ([...els.feesStudent.options].some((opt) => opt.value === current)) {
       els.feesStudent.value = current;
+    }
+  }
+
+  function fillPaymentStudents(selectedId) {
+    els.paymentStudentSelect.innerHTML = activeStudents().map((student) =>
+      "<option value='" + escapeHtml(student.id) + "'>" + escapeHtml(student.name) + "</option>"
+    ).join("");
+    if (selectedId && [...els.paymentStudentSelect.options].some((opt) => opt.value === selectedId)) {
+      els.paymentStudentSelect.value = selectedId;
     }
   }
 
@@ -863,7 +966,8 @@
         const student = studentById(id);
         const rec = session.records[id];
         const name = student ? student.name : "Removed student";
-        return "<tr><td>" + escapeHtml(name) + "</td><td><span class='badge badge-" + rec.status + "'>" + rec.status + "</span></td><td class='muted'>" + escapeHtml(rec.note || "—") + "</td></tr>";
+        const label = rec.status.charAt(0).toUpperCase() + rec.status.slice(1);
+        return "<tr><td>" + escapeHtml(name) + "</td><td><span class='badge badge-" + rec.status + "'>" + label + "</span></td><td class='muted'>" + escapeHtml(rec.note || "—") + "</td></tr>";
       }).join("");
       const counts = { present: 0, absent: 0, late: 0, excused: 0 };
       Object.values(session.records).forEach((rec) => { counts[rec.status] += 1; });
@@ -899,95 +1003,199 @@
     return els.feesMonth.value || currentMonthISO();
   }
 
+  function paymentBits(snap) {
+    return [snap.paymentDate ? formatDate(snap.paymentDate) : "", snap.method, snap.note].filter(Boolean).join(" · ");
+  }
+
+  function feeActions(student, snap) {
+    if (snap.status === "nofee") {
+      if (snap.feeType === "monthly" || snap.feeType === "registration") {
+        return "<button class='btn btn-ghost btn-sm' type='button' data-edit='" + escapeHtml(student.id) + "'>Set " + (snap.feeType === "registration" ? "registration fee" : "monthly fee") + "</button>";
+      }
+      return "<button class='btn btn-primary btn-sm' type='button' data-record-payment='" + escapeHtml(student.id) + "' data-fee-type='" + snap.feeType + "'>Record " + feeTypeLabel(snap.feeType).toLowerCase() + "</button>";
+    }
+    return (
+      (snap.status !== "paid" ? "<button class='btn btn-primary btn-sm' type='button' data-mark-paid='" + escapeHtml(student.id) + "' data-fee-type='" + snap.feeType + "'>Mark paid</button>" : "") +
+      "<button class='btn btn-ghost btn-sm' type='button' data-record-payment='" + escapeHtml(student.id) + "' data-fee-type='" + snap.feeType + "'>" + (snap.record ? "Edit payment" : "Record payment") + "</button>" +
+      (snap.record ? "<button class='btn btn-danger btn-sm' type='button' data-clear-payment='" + escapeHtml(student.id) + "' data-fee-type='" + snap.feeType + "'>Clear payment</button>" : "")
+    );
+  }
+
+  function feeMetaHtml(snap) {
+    return (
+      "<div class='fee-meta'>" +
+        "<div><span>Amount due</span><b>" + (snap.status === "nofee" ? "—" : formatINR(snap.due)) + "</b></div>" +
+        "<div><span>Amount paid</span><b>" + formatINR(snap.paid) + "</b></div>" +
+        "<div><span>Balance</span><b>" + (snap.status === "nofee" ? "—" : formatINR(snap.balance)) + "</b></div>" +
+        "<div><span>Payment</span><b>" + escapeHtml(paymentBits(snap) || "—") + "</b></div>" +
+      "</div>"
+    );
+  }
+
+  function collectFeeSnapshots(students, month, types) {
+    const items = [];
+    students.forEach((student) => {
+      types.forEach((feeType) => {
+        const snap = feeSnapshot(student, month, feeType);
+        if (!includeFeeInMonthView(snap, month, feeType) && !(feeType === "exam" || feeType === "other")) return;
+        if ((feeType === "exam" || feeType === "other") && !snap.record) return;
+        items.push({ student: student, snap: snap });
+      });
+    });
+    return items;
+  }
+
   function renderFees() {
     fillFeesStudentFilter();
     if (!els.feesMonth.value) els.feesMonth.value = currentMonthISO();
+    if (!els.feesType.value) els.feesType.value = "monthly";
     const month = selectedFeesMonth();
+    const selectedType = selectedFeesType();
+    const types = feeTypesForView();
     const students = activeStudents();
     let expected = 0;
     let collected = 0;
     let paidCount = 0;
     let unpaidCount = 0;
 
-    students.forEach((student) => {
-      const snap = feeSnapshot(student, month);
-      if (snap.status === "nofee") return;
-      expected += snap.due;
-      collected += snap.paid;
-      if (snap.status === "paid") paidCount += 1;
+    collectFeeSnapshots(students, month, types).forEach((item) => {
+      if (item.snap.status === "nofee") return;
+      expected += item.snap.due;
+      collected += item.snap.paid;
+      if (item.snap.status === "paid") paidCount += 1;
       else unpaidCount += 1;
     });
 
+    const typeLabel = selectedType === "all" ? "All fee types" : feeTypeLabel(selectedType);
     els.feesStats.innerHTML =
-      "<div class='stat'><b>" + formatINR(expected) + "</b><span>Total expected</span></div>" +
+      "<div class='stat'><b>" + formatINR(expected) + "</b><span>Total expected · " + escapeHtml(typeLabel) + "</span></div>" +
       "<div class='stat'><b>" + formatINR(collected) + "</b><span>Total collected</span></div>" +
       "<div class='stat'><b>" + formatINR(Math.max(0, expected - collected)) + "</b><span>Pending balance</span></div>" +
       "<div class='stat'><b>" + paidCount + " paid · " + unpaidCount + " unpaid</b><span>Paid vs unpaid</span></div>";
 
+    if (selectedType === "registration") {
+      els.feesHelp.textContent = "Registration Fee is one-time per student. Paid means the full registration fee is collected. Pending means the fee is still due. Month filters the payment history; unpaid registration fees stay visible.";
+    } else if (selectedType === "exam" || selectedType === "other") {
+      els.feesHelp.textContent = "Use Record fee to add a " + feeTypeLabel(selectedType) + " for the selected month. Paid means the full amount is collected. Partial means a balance remains.";
+    } else if (selectedType === "all") {
+      els.feesHelp.textContent = "All fee types for the selected month are included, plus each student’s one-time Registration Fee. Paid means the full amount is collected. Partial means a balance remains.";
+    } else {
+      els.feesHelp.textContent = "Paid means the full monthly fee is collected. Partial means some amount is paid and a balance remains. Students without a monthly fee are listed separately and left out of the totals.";
+    }
+
     els.feesEmpty.classList.toggle("hidden", students.length > 0);
-    els.feesList.innerHTML = students.map((student) => {
-      const snap = feeSnapshot(student, month);
-      const paymentBits = [
-        snap.paymentDate ? formatDate(snap.paymentDate) : "",
-        snap.method,
-        snap.note
-      ].filter(Boolean).join(" · ");
-      const actions = snap.status === "nofee"
-        ? "<button class='btn btn-ghost btn-sm' type='button' data-edit='" + escapeHtml(student.id) + "'>Set monthly fee</button>"
-        : (
-          (snap.status !== "paid" ? "<button class='btn btn-primary btn-sm' type='button' data-mark-paid='" + escapeHtml(student.id) + "'>Mark paid</button>" : "") +
-          "<button class='btn btn-ghost btn-sm' type='button' data-record-payment='" + escapeHtml(student.id) + "'>" + (snap.record ? "Edit payment" : "Record partial") + "</button>" +
-          (snap.record ? "<button class='btn btn-danger btn-sm' type='button' data-clear-payment='" + escapeHtml(student.id) + "'>Clear payment</button>" : "")
+
+    if (selectedType === "all") {
+      els.feesList.innerHTML = students.map((student) => {
+        const lines = types.map((feeType) => {
+          const snap = feeSnapshot(student, month, feeType);
+          if ((feeType === "exam" || feeType === "other") && !snap.record) return "";
+          if (snap.status === "nofee" && !snap.record && feeType !== "monthly" && feeType !== "registration") return "";
+          return (
+            "<div class='fee-line'>" +
+              "<div class='fee-line-head'><strong>" + escapeHtml(feeTypeLabel(feeType)) + "</strong><span class='badge badge-" + snap.status + "'>" + statusLabel(snap.status, feeType) + "</span></div>" +
+              feeMetaHtml(snap) +
+              "<div class='row-actions'>" + feeActions(student, snap) + "</div>" +
+            "</div>"
+          );
+        }).join("");
+        return (
+          "<article class='student-card'>" +
+            "<div class='student-head'>" +
+              "<div><h3>" + escapeHtml(student.name) + "</h3><div class='muted'>" + escapeHtml(instrumentGrade(student)) + " · " + escapeHtml(formatMonth(month)) + "</div></div>" +
+            "</div>" +
+            "<div class='fee-lines'>" + (lines || "<p class='muted'>No fees recorded for this student in the current view.</p>") + "</div>" +
+          "</article>"
         );
-      return (
-        "<article class='student-card'>" +
-          "<div class='student-head'>" +
-            "<div><h3>" + escapeHtml(student.name) + "</h3><div class='muted'>" + escapeHtml(instrumentGrade(student)) + " · " + escapeHtml(formatMonth(month)) + "</div></div>" +
-            "<span class='badge badge-" + snap.status + "'>" + statusLabel(snap.status) + "</span>" +
-          "</div>" +
-          "<div class='fee-meta'>" +
-            "<div><span>Amount due</span><b>" + (snap.status === "nofee" ? "—" : formatINR(snap.due)) + "</b></div>" +
-            "<div><span>Amount paid</span><b>" + formatINR(snap.paid) + "</b></div>" +
-            "<div><span>Balance</span><b>" + (snap.status === "nofee" ? "—" : formatINR(snap.balance)) + "</b></div>" +
-            "<div><span>Payment</span><b>" + escapeHtml(paymentBits || "—") + "</b></div>" +
-          "</div>" +
-          "<div class='row-actions'>" + actions + "</div>" +
-        "</article>"
-      );
-    }).join("");
+      }).join("");
+    } else if (selectedType === "exam" || selectedType === "other") {
+      const recorded = students.filter((student) => feeRecord(student.id, month, selectedType));
+      if (!recorded.length) {
+        els.feesList.innerHTML = "<div class='empty card'><h3>No " + escapeHtml(feeTypeLabel(selectedType).toLowerCase()) + " recorded</h3><p>Use Record fee to add a " + escapeHtml(feeTypeLabel(selectedType).toLowerCase()) + " for " + escapeHtml(formatMonth(month)) + ".</p></div>";
+      } else {
+        els.feesList.innerHTML = recorded.map((student) => renderFeeCard(student, month, selectedType)).join("");
+      }
+    } else {
+      els.feesList.innerHTML = students.map((student) => renderFeeCard(student, month, selectedType)).join("");
+    }
 
     renderFeeHistory();
   }
 
-  function historyMonthsForStudent(student) {
-    const months = new Set();
-    state.fees.forEach((fee) => {
-      if (fee.studentId === student.id) months.add(fee.month);
+  function renderFeeCard(student, month, feeType) {
+    const snap = feeSnapshot(student, month, feeType);
+    const period = feeType === "registration" ? "One-time registration" : formatMonth(month);
+    return (
+      "<article class='student-card'>" +
+        "<div class='student-head'>" +
+          "<div><h3>" + escapeHtml(student.name) + "</h3><div class='muted'>" + escapeHtml(instrumentGrade(student)) + " · " + escapeHtml(feeTypeLabel(feeType)) + " · " + escapeHtml(period) + "</div></div>" +
+          "<span class='badge badge-" + snap.status + "'>" + statusLabel(snap.status, feeType) + "</span>" +
+        "</div>" +
+        feeMetaHtml(snap) +
+        "<div class='row-actions'>" + feeActions(student, snap) + "</div>" +
+      "</article>"
+    );
+  }
+
+  function historyEntriesForStudent(student, monthFilter, typeFilter) {
+    const entries = [];
+    const types = typeFilter === "all" ? FEE_TYPES : [typeFilter];
+    types.forEach((feeType) => {
+      if (feeType === "registration") {
+        const snap = feeSnapshot(student, monthFilter || currentMonthISO(), "registration");
+        if (snap.status === "nofee" && !snap.record) return;
+        if (monthFilter && snap.record && snap.record.month !== monthFilter && snap.status === "paid") return;
+        entries.push({ month: snap.record ? snap.record.month : (monthFilter || currentMonthISO()), snap: snap });
+        return;
+      }
+      const months = new Set();
+      state.fees.forEach((fee) => {
+        if (fee.studentId === student.id && fee.feeType === feeType) months.add(fee.month);
+      });
+      if (!student.archived && feeType === "monthly" && student.monthlyFee) months.add(monthFilter || selectedFeesMonth());
+      if (monthFilter && feeType !== "monthly") {
+        [...months].forEach((month) => {
+          if (month !== monthFilter) months.delete(month);
+        });
+      }
+      if (monthFilter && feeType === "monthly") {
+        months.clear();
+        months.add(monthFilter);
+        state.fees.forEach((fee) => {
+          if (fee.studentId === student.id && fee.feeType === "monthly" && fee.month === monthFilter) months.add(fee.month);
+        });
+        if (!student.archived && student.monthlyFee) months.add(monthFilter);
+      }
+      [...months].sort((a, b) => b.localeCompare(a)).forEach((month) => {
+        const snap = feeSnapshot(student, month, feeType);
+        if (snap.status === "nofee" && !snap.record) return;
+        entries.push({ month: month, snap: snap });
+      });
     });
-    if (!student.archived && student.monthlyFee) months.add(selectedFeesMonth());
-    return [...months].sort((a, b) => b.localeCompare(a));
+    return entries;
   }
 
   function renderFeeHistory() {
     const studentId = els.feesStudent.value;
+    const month = selectedFeesMonth();
+    const typeFilter = selectedFeesType();
     const students = state.students
       .filter((student) => !studentId || student.id === studentId)
       .sort((a, b) => a.name.localeCompare(b.name));
     const rows = [];
     students.forEach((student) => {
-      historyMonthsForStudent(student).forEach((month) => {
-        const snap = feeSnapshot(student, month);
-        if (snap.status === "nofee" && !snap.record) return;
-        const paymentBits = [snap.paymentDate ? formatDate(snap.paymentDate) : "", snap.method, snap.note].filter(Boolean).join(" · ");
+      historyEntriesForStudent(student, month, typeFilter).forEach((entry) => {
+        const snap = entry.snap;
         rows.push(
           "<tr>" +
             "<td data-label='Student'>" + escapeHtml(student.name) + "</td>" +
-            "<td data-label='Month'>" + escapeHtml(formatMonth(month)) + "</td>" +
+            "<td data-label='Fee type'>" + escapeHtml(feeTypeLabel(snap.feeType)) + "</td>" +
+            "<td data-label='Month'>" + escapeHtml(snap.feeType === "registration" ? "One-time" : formatMonth(entry.month)) + "</td>" +
             "<td data-label='Due'>" + formatINR(snap.due) + "</td>" +
             "<td data-label='Paid'>" + formatINR(snap.paid) + "</td>" +
             "<td data-label='Balance'>" + formatINR(snap.balance) + "</td>" +
-            "<td data-label='Status'><span class='badge badge-" + snap.status + "'>" + statusLabel(snap.status) + "</span></td>" +
-            "<td data-label='Payment'>" + escapeHtml(paymentBits || "—") + "</td>" +
+            "<td data-label='Status'><span class='badge badge-" + (snap.status === "unpaid" && snap.feeType === "registration" ? "pending" : snap.status) + "'>" + statusLabel(snap.status, snap.feeType) + "</span></td>" +
+            "<td data-label='Payment'>" + escapeHtml(paymentBits(snap) || "—") + "</td>" +
           "</tr>"
         );
       });
@@ -998,16 +1206,18 @@
     els.feesHistoryBody.closest("table").classList.toggle("hidden", empty);
   }
 
-  function upsertFee(studentId, month, values) {
-    const existing = feeRecord(studentId, month);
+  function upsertFee(studentId, month, feeType, values) {
+    const type = normalizeFeeType(feeType);
+    const existing = feeRecord(studentId, month, type);
     if (existing) {
-      Object.assign(existing, values, { updatedAt: new Date().toISOString() });
+      Object.assign(existing, values, { month: type === "registration" ? (values.month || existing.month || month) : month, feeType: type, updatedAt: new Date().toISOString() });
       return existing;
     }
     const created = {
       id: uid("fee"),
       studentId: studentId,
       month: month,
+      feeType: type,
       amountDue: values.amountDue,
       amountPaid: values.amountPaid,
       paymentDate: values.paymentDate || "",
@@ -1016,48 +1226,70 @@
       updatedAt: new Date().toISOString()
     };
     state.fees.push(created);
-    state.fees.sort((a, b) => b.month.localeCompare(a.month));
+    state.fees.sort(compareFees);
     return created;
   }
 
-  function markFeePaid(studentId) {
+  function markFeePaid(studentId, feeType) {
     const student = studentById(studentId);
     if (!student) return;
+    const type = normalizeFeeType(feeType || selectedFeesType());
     const month = selectedFeesMonth();
-    const snap = feeSnapshot(student, month);
-    if (snap.status === "nofee") {
-      toast("Set a monthly fee for " + student.name + " first.");
+    const snap = feeSnapshot(student, month, type);
+    if (snap.status === "nofee" || snap.due <= 0) {
+      toast("Set a " + feeTypeLabel(type).toLowerCase() + " amount for " + student.name + " first.");
       return;
     }
-    upsertFee(studentId, month, {
-      amountDue: snap.due || student.monthlyFee || 0,
-      amountPaid: snap.due || student.monthlyFee || 0,
+    upsertFee(studentId, month, type, {
+      amountDue: snap.due,
+      amountPaid: snap.due,
       paymentDate: todayISO(),
       method: snap.method || "UPI",
-      note: snap.note || ""
+      note: snap.note || "",
+      month: month
     });
     saveStore();
+    renderRoster();
     renderFees();
-    toast(student.name + " marked paid for " + formatMonth(month) + ".");
+    toast(student.name + " marked paid for " + feeTypeLabel(type) + ".");
   }
 
-  function openPaymentModal(studentId) {
-    const student = studentById(studentId);
+  function syncPaymentFormFromSelection() {
+    const student = studentById(els.paymentStudentSelect.value || els.paymentStudentId.value);
     if (!student) return;
-    const month = selectedFeesMonth();
-    const snap = feeSnapshot(student, month);
-    if (snap.status === "nofee") {
-      toast("Set a monthly fee for " + student.name + " first.");
-      return;
-    }
-    els.paymentModalTitle.textContent = snap.record ? "Edit payment" : "Record payment";
+    const type = normalizeFeeType(els.paymentFeeType.value);
+    const month = els.paymentMonth.value || selectedFeesMonth();
+    const snap = feeSnapshot(student, month, type);
     els.paymentStudentId.value = student.id;
-    els.paymentStudentLabel.textContent = student.name + " · " + formatMonth(month) + " · due " + formatINR(snap.due);
-    els.paymentDue.value = String(snap.due);
+    els.paymentMonthField.classList.toggle("hidden", type === "registration");
+    els.paymentDue.value = snap.due ? String(snap.due) : "";
     els.paymentAmount.value = snap.paid ? String(snap.paid) : "";
     els.paymentDate.value = snap.paymentDate || todayISO();
     els.paymentMethod.value = snap.method || "";
     els.paymentNote.value = snap.note || "";
+    els.paymentStudentLabel.textContent = student.name + " · " + feeTypeLabel(type) + (type === "registration" ? " · one-time" : " · " + formatMonth(month));
+    els.paymentModalTitle.textContent = snap.record ? "Edit payment" : "Record payment";
+    els.btnClearPayment.classList.toggle("hidden", !snap.record);
+  }
+
+  function openPaymentModal(studentId, feeType, options) {
+    const opts = options || {};
+    if (!state.students.length) {
+      toast("Add a student before recording a fee.");
+      return;
+    }
+    const selectedType = normalizeFeeType(feeType || (selectedFeesType() === "all" ? "monthly" : selectedFeesType()));
+    const student = studentById(studentId) || activeStudents()[0];
+    if (!student) {
+      toast("Add an active student before recording a fee.");
+      return;
+    }
+    fillPaymentStudents(student.id);
+    els.paymentStudentField.classList.toggle("hidden", !opts.chooseStudent);
+    els.paymentFeeType.value = selectedType;
+    els.paymentMonth.value = selectedFeesMonth();
+    els.paymentStudentId.value = student.id;
+    syncPaymentFormFromSelection();
     els.paymentModal.classList.add("open");
     els.paymentAmount.focus();
   }
@@ -1065,45 +1297,64 @@
   function closePaymentModal() {
     els.paymentModal.classList.remove("open");
     els.paymentForm.reset();
+    els.btnClearPayment.classList.remove("hidden");
   }
 
   function savePayment(event) {
     event.preventDefault();
-    const student = studentById(els.paymentStudentId.value);
+    const student = studentById(els.paymentStudentSelect.value || els.paymentStudentId.value);
     if (!student) return;
-    const month = selectedFeesMonth();
-    const snap = feeSnapshot(student, month);
+    const type = normalizeFeeType(els.paymentFeeType.value);
+    const month = type === "registration" ? (els.paymentMonth.value || selectedFeesMonth()) : (els.paymentMonth.value || selectedFeesMonth());
+    const amountDue = parseAmount(els.paymentDue.value);
     const amountPaid = parseAmount(els.paymentAmount.value);
+    if (amountDue === null || amountDue <= 0) {
+      toast("Enter the amount due in rupees.");
+      return;
+    }
     if (amountPaid === null) {
       toast("Enter the amount paid in rupees.");
       return;
     }
-    upsertFee(student.id, month, {
-      amountDue: snap.due || student.monthlyFee || 0,
+    if (type === "monthly" && !student.monthlyFee) {
+      student.monthlyFee = amountDue;
+      student.updatedAt = new Date().toISOString();
+    }
+    if (type === "registration" && !student.registrationFee) {
+      student.registrationFee = amountDue;
+      student.updatedAt = new Date().toISOString();
+    }
+    upsertFee(student.id, month, type, {
+      amountDue: amountDue,
       amountPaid: amountPaid,
       paymentDate: els.paymentDate.value || todayISO(),
       method: els.paymentMethod.value,
-      note: els.paymentNote.value.trim()
+      note: els.paymentNote.value.trim(),
+      month: month
     });
     saveStore();
     closePaymentModal();
+    renderRoster();
     renderFees();
     toast("Payment saved for " + student.name + ".");
   }
 
-  function clearPayment(studentId) {
+  function clearPayment(studentId, feeType) {
     const student = studentById(studentId);
     if (!student) return;
-    const month = selectedFeesMonth();
-    const existing = feeRecord(studentId, month);
+    const type = normalizeFeeType(feeType || els.paymentFeeType.value || selectedFeesType());
+    const month = els.paymentMonth.value || selectedFeesMonth();
+    const existing = feeRecord(studentId, month, type);
     if (!existing) {
-      toast("No payment is recorded for this month.");
+      toast("No " + feeTypeLabel(type).toLowerCase() + " payment is recorded.");
       return;
     }
-    if (!confirm("Clear the " + formatMonth(month) + " payment for " + student.name + "?")) return;
+    const period = type === "registration" ? "registration fee" : formatMonth(month) + " " + feeTypeLabel(type).toLowerCase();
+    if (!confirm("Clear the " + period + " payment for " + student.name + "?")) return;
     state.fees = state.fees.filter((fee) => fee.id !== existing.id);
     saveStore();
     closePaymentModal();
+    renderRoster();
     renderFees();
     toast("Payment cleared.");
   }
@@ -1114,8 +1365,9 @@
     lines.push(["Exported", new Date().toISOString()].map(csvEscape).join(","));
     lines.push("");
     lines.push(["Student roster"].map(csvEscape).join(","));
-    lines.push(["Student name", "Instrument", "Grade", "Parent / Guardian", "Phone", "Monthly fee (INR)", "Notes", "Status"].map(csvEscape).join(","));
+    lines.push(["Student name", "Instrument", "Grade", "Parent / Guardian", "Phone", "Monthly fee (INR)", "Registration fee (INR)", "Registration status", "Notes", "Status"].map(csvEscape).join(","));
     state.students.slice().sort((a, b) => a.name.localeCompare(b.name)).forEach((student) => {
+      const registration = registrationRosterStatus(student);
       lines.push([
         student.name,
         student.instrument,
@@ -1123,6 +1375,8 @@
         student.parentName,
         student.phone,
         student.monthlyFee || "",
+        student.registrationFee || "",
+        student.registrationFee ? registration.label : "",
         student.notes,
         student.archived ? "Archived" : "Active"
       ].map(csvEscape).join(","));
@@ -1167,36 +1421,63 @@
     lines.push(["Christ Focus Mission", "King David Music Class fees"].map(csvEscape).join(","));
     lines.push(["Exported", new Date().toISOString()].map(csvEscape).join(","));
     lines.push("");
-    lines.push(["Student monthly fees"].map(csvEscape).join(","));
-    lines.push(["Student name", "Monthly fee (INR)", "Status"].map(csvEscape).join(","));
+    lines.push(["Student fees"].map(csvEscape).join(","));
+    lines.push(["Student name", "Monthly fee (INR)", "Registration fee (INR)", "Registration status", "Status"].map(csvEscape).join(","));
     state.students.slice().sort((a, b) => a.name.localeCompare(b.name)).forEach((student) => {
+      const registration = registrationRosterStatus(student);
       lines.push([
         student.name,
         student.monthlyFee || "",
+        student.registrationFee || "",
+        student.registrationFee ? registration.label : "",
         student.archived ? "Archived" : "Active"
       ].map(csvEscape).join(","));
     });
     lines.push("");
     lines.push(["Fee payments"].map(csvEscape).join(","));
-    lines.push(["Month", "Student name", "Amount due (INR)", "Amount paid (INR)", "Balance (INR)", "Status", "Payment date", "Method", "Receipt / reference"].map(csvEscape).join(","));
+    lines.push(["Fee type", "Month", "Student name", "Amount due (INR)", "Amount paid (INR)", "Balance (INR)", "Status", "Payment date", "Method", "Receipt / reference"].map(csvEscape).join(","));
 
     const months = new Set(state.fees.map((fee) => fee.month));
     months.add(currentMonthISO());
-    [...months].sort().forEach((month) => {
-      state.students.slice().sort((a, b) => a.name.localeCompare(b.name)).forEach((student) => {
-        const snap = feeSnapshot(student, month);
-        if (snap.status === "nofee" && !snap.record) return;
-        lines.push([
-          month,
-          student.name,
-          snap.due,
-          snap.paid,
-          snap.balance,
-          statusLabel(snap.status),
-          snap.paymentDate,
-          snap.method,
-          snap.note
-        ].map(csvEscape).join(","));
+    state.students.slice().sort((a, b) => a.name.localeCompare(b.name)).forEach((student) => {
+      FEE_TYPES.forEach((feeType) => {
+        if (feeType === "registration") {
+          const snap = feeSnapshot(student, currentMonthISO(), "registration");
+          if (snap.status === "nofee" && !snap.record) return;
+          lines.push([
+            feeTypeLabel("registration"),
+            snap.record ? snap.record.month : "",
+            student.name,
+            snap.due,
+            snap.paid,
+            snap.balance,
+            statusLabel(snap.status, "registration"),
+            snap.paymentDate,
+            snap.method,
+            snap.note
+          ].map(csvEscape).join(","));
+          return;
+        }
+        [...months].sort().forEach((month) => {
+          const snap = feeSnapshot(student, month, feeType);
+          if (feeType === "monthly") {
+            if (snap.status === "nofee" && !snap.record) return;
+          } else if (!snap.record) {
+            return;
+          }
+          lines.push([
+            feeTypeLabel(feeType),
+            month,
+            student.name,
+            snap.due,
+            snap.paid,
+            snap.balance,
+            statusLabel(snap.status, feeType),
+            snap.paymentDate,
+            snap.method,
+            snap.note
+          ].map(csvEscape).join(","));
+        });
       });
     });
     downloadFile("king-david-music-class-fees-" + todayISO() + ".csv", lines.join("\n"), "text/csv;charset=utf-8");
@@ -1226,7 +1507,7 @@
 
   function exportJson() {
     const payload = {
-      version: 3,
+      version: STORE_VERSION,
       exportedAt: new Date().toISOString(),
       organisation: "Christ Focus Mission",
       className: "King David Music Class",
@@ -1275,6 +1556,10 @@
 
   function bind() {
     els.toast = $("toast");
+    els.sidebar = $("sidebar");
+    els.sidebarBackdrop = $("sidebar-backdrop");
+    els.btnMenu = $("btn-menu");
+    els.pageTitle = $("page-title");
     els.rosterSearch = $("roster-search");
     els.rosterFilter = $("roster-filter");
     els.rosterBody = $("roster-body");
@@ -1289,6 +1574,7 @@
     els.studentParent = $("student-parent");
     els.studentPhone = $("student-phone");
     els.studentFee = $("student-fee");
+    els.studentRegistrationFee = $("student-registration-fee");
     els.studentNotes = $("student-notes");
     els.sessionDate = $("session-date");
     els.sessionNote = $("session-note");
@@ -1302,8 +1588,10 @@
     els.sessionLog = $("session-log");
     els.sessionsEmpty = $("sessions-empty");
     els.feesMonth = $("fees-month");
+    els.feesType = $("fees-type");
     els.feesStudent = $("fees-student");
     els.feesStats = $("fees-stats");
+    els.feesHelp = $("fees-help");
     els.feesList = $("fees-list");
     els.feesEmpty = $("fees-empty");
     els.feesHistoryBody = $("fees-history-body");
@@ -1312,12 +1600,18 @@
     els.paymentForm = $("payment-form");
     els.paymentModalTitle = $("payment-modal-title");
     els.paymentStudentId = $("payment-student-id");
+    els.paymentStudentSelect = $("payment-student-select");
+    els.paymentStudentField = $("payment-student-field");
     els.paymentStudentLabel = $("payment-student-label");
+    els.paymentFeeType = $("payment-fee-type");
+    els.paymentMonth = $("payment-month");
+    els.paymentMonthField = $("payment-month-field");
     els.paymentDue = $("payment-due");
     els.paymentAmount = $("payment-amount");
     els.paymentDate = $("payment-date");
     els.paymentMethod = $("payment-method");
     els.paymentNote = $("payment-note");
+    els.btnClearPayment = $("btn-clear-payment");
     els.progressMonth = $("progress-month");
     els.progressStudent = $("progress-student");
     els.progressLog = $("progress-log");
@@ -1337,6 +1631,11 @@
     document.querySelectorAll(".tab").forEach((tab) => {
       tab.addEventListener("click", () => setTab(tab.id.replace("tab-", "")));
     });
+    els.btnMenu.addEventListener("click", () => {
+      if (els.sidebar.classList.contains("open")) closeSidebar();
+      else openSidebar();
+    });
+    els.sidebarBackdrop.addEventListener("click", closeSidebar);
 
     $("btn-add-student").addEventListener("click", () => openStudentModal(null));
     $("btn-cancel-student").addEventListener("click", closeStudentModal);
@@ -1415,20 +1714,25 @@
     });
 
     els.feesMonth.addEventListener("change", renderFees);
+    els.feesType.addEventListener("change", renderFees);
     els.feesStudent.addEventListener("change", renderFeeHistory);
+    $("btn-record-fee").addEventListener("click", () => openPaymentModal("", selectedFeesType() === "all" ? "monthly" : selectedFeesType(), { chooseStudent: true }));
     els.feesList.addEventListener("click", (event) => {
       const setFee = event.target.closest("[data-edit]");
       const markPaid = event.target.closest("[data-mark-paid]");
       const record = event.target.closest("[data-record-payment]");
       const clear = event.target.closest("[data-clear-payment]");
       if (setFee) openStudentModal(studentById(setFee.getAttribute("data-edit")));
-      if (markPaid) markFeePaid(markPaid.getAttribute("data-mark-paid"));
-      if (record) openPaymentModal(record.getAttribute("data-record-payment"));
-      if (clear) clearPayment(clear.getAttribute("data-clear-payment"));
+      if (markPaid) markFeePaid(markPaid.getAttribute("data-mark-paid"), markPaid.getAttribute("data-fee-type"));
+      if (record) openPaymentModal(record.getAttribute("data-record-payment"), record.getAttribute("data-fee-type"));
+      if (clear) clearPayment(clear.getAttribute("data-clear-payment"), clear.getAttribute("data-fee-type"));
     });
     els.paymentForm.addEventListener("submit", savePayment);
+    els.paymentFeeType.addEventListener("change", syncPaymentFormFromSelection);
+    els.paymentMonth.addEventListener("change", syncPaymentFormFromSelection);
+    els.paymentStudentSelect.addEventListener("change", syncPaymentFormFromSelection);
     $("btn-cancel-payment").addEventListener("click", closePaymentModal);
-    $("btn-clear-payment").addEventListener("click", () => clearPayment(els.paymentStudentId.value));
+    $("btn-clear-payment").addEventListener("click", () => clearPayment(els.paymentStudentId.value, els.paymentFeeType.value));
     els.paymentModal.addEventListener("click", (event) => {
       if (event.target === els.paymentModal) closePaymentModal();
     });
@@ -1465,6 +1769,7 @@
       if (els.studentModal.classList.contains("open")) closeStudentModal();
       if (els.paymentModal.classList.contains("open")) closePaymentModal();
       if (els.progressModal.classList.contains("open")) closeProgressModal();
+      closeSidebar();
     });
   }
 
@@ -1483,8 +1788,10 @@
     state.sessions = store.sessions;
     state.fees = store.fees;
     state.progress = store.progress;
+    saveStore();
     els.sessionDate.value = todayISO();
     els.feesMonth.value = currentMonthISO();
+    els.feesType.value = "monthly";
     loadDraftForDate(els.sessionDate.value);
     renderRoster();
     fillStudentFilter();
