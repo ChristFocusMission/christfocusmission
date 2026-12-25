@@ -360,10 +360,40 @@ class FirebaseService {
                     }
                   }
                 });
+                const localUsers = (() => {
+                  try {
+                    const stored = JSON.parse(localStorage.getItem(CFM_STORAGE_KEYS.LOCAL_USERS) || '[]');
+                    return Array.isArray(stored) ? stored : [];
+                  } catch (e) {
+                    return [];
+                  }
+                })();
+                const mergedUsers = users.map(remote => {
+                  const local = localUsers.find(item =>
+                    (item.id && remote.id && item.id === remote.id) ||
+                    (item.email && remote.email && item.email.toLowerCase() === remote.email.toLowerCase())
+                  );
+                  if (local && local.passwordHash && local.passwordSalt) {
+                    const localTime = local.passwordUpdatedAt || '';
+                    const remoteTime = remote.passwordUpdatedAt || '';
+                    if (!remote.passwordHash || localTime >= remoteTime) {
+                      const next = {
+                        ...remote,
+                        passwordHash: local.passwordHash,
+                        passwordSalt: local.passwordSalt,
+                        passwordAlgo: local.passwordAlgo,
+                        passwordUpdatedAt: local.passwordUpdatedAt
+                      };
+                      delete next.password;
+                      return next;
+                    }
+                  }
+                  return remote;
+                });
                 try {
-                  localStorage.setItem(CFM_STORAGE_KEYS.LOCAL_USERS, JSON.stringify(users));
+                  localStorage.setItem(CFM_STORAGE_KEYS.LOCAL_USERS, JSON.stringify(mergedUsers));
                 } catch (e) {}
-                this.notifyUserSubscribers(users, 'live');
+                this.notifyUserSubscribers(mergedUsers, 'live');
               }
             },
             (error) => {
@@ -399,7 +429,7 @@ class FirebaseService {
       const stored = localStorage.getItem(CFM_STORAGE_KEYS.LOCAL_USERS);
       if (stored) {
         const parsed = JSON.parse(stored);
-        if (Array.isArray(parsed) && parsed.length > 0 && parsed.some(u => u.password)) {
+        if (Array.isArray(parsed) && parsed.length > 0 && parsed.some(u => u.password || (u.passwordHash && u.passwordSalt))) {
           let updated = false;
           // Filter out legacy mock users Sarah (user-2), Mark (user-3), Rachel (user-4)
           const filteredMock = parsed.filter(u => u.id !== 'user-2' && u.id !== 'user-3' && u.id !== 'user-4');
@@ -431,8 +461,10 @@ class FirebaseService {
               normalized.push(initUser);
               updated = true;
             } else {
-              // Ensure correct password and aliases from initial accounts if needed
-              if (initUser.password && normalized[idx].password !== initUser.password) {
+              // Keep an administrator-set hash. Only restore the seed password when no credential exists.
+              const stored = normalized[idx];
+              const hasHash = stored.passwordHash && stored.passwordSalt;
+              if (!hasHash && !stored.password && initUser.password) {
                 normalized[idx].password = initUser.password;
                 updated = true;
               }
@@ -783,20 +815,27 @@ class FirebaseService {
       updatedAt: new Date().toISOString()
     };
 
+    const localPayload = { ...payload };
+    if (typeof localPayload.password !== 'string' || localPayload.password === '') {
+      delete localPayload.password;
+    }
+
     if (this.isLive && this.db) {
       await this.db.collection(this.usersCollection).doc(userId).set(payload, { merge: true });
       const local = this.getLocalUsers();
       const idx = local.findIndex(u => u.id === userId);
       if (idx !== -1) {
-        local[idx] = { ...local[idx], ...payload };
+        local[idx] = { ...local[idx], ...localPayload };
+        if (localPayload.passwordHash) delete local[idx].password;
         this.saveLocalUsers(local);
       }
-      return { id: userId, ...payload };
+      return { id: userId, ...localPayload };
     } else {
       const users = this.getLocalUsers();
       const index = users.findIndex(u => u.id === userId);
       if (index !== -1) {
-        users[index] = { ...users[index], ...payload };
+        users[index] = { ...users[index], ...localPayload };
+        if (localPayload.passwordHash) delete users[index].password;
         this.saveLocalUsers(users);
         return users[index];
       }

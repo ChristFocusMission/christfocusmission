@@ -463,13 +463,17 @@ class InvoiceFirebaseService {
             if (idx === -1) {
               list.push(storedUser);
             } else {
-              // Retain valid password and aliases from default config if stored version lacks it
+              const storedHasHash = storedUser.passwordHash && storedUser.passwordSalt;
               list[idx] = {
-                ...storedUser,
                 ...list[idx],
-                password: list[idx].password || storedUser.password,
+                ...storedUser,
+                passwordHash: storedHasHash ? storedUser.passwordHash : list[idx].passwordHash,
+                passwordSalt: storedHasHash ? storedUser.passwordSalt : list[idx].passwordSalt,
+                password: storedHasHash ? undefined : (storedUser.password || list[idx].password),
+                aliases: (storedUser.aliases && storedUser.aliases.length) ? storedUser.aliases : list[idx].aliases,
                 role: storedUser.role || list[idx].role
               };
+              if (storedHasHash) delete list[idx].password;
             }
           });
         }

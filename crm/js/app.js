@@ -109,6 +109,18 @@ class CFMApp {
     this.renderHeaderStatus();
     this.populateCampaignFilters();
     this.populateAssignedUserDropdowns();
+    if (typeof CFMAuth !== 'undefined') {
+      try {
+        const migrated = await CFMAuth.migrateUsers(cfmFirebase.getLocalUsers(), {
+          'user-1': 'cfmAdmin2026!',
+          'user-nelson': 'nels@2026'
+        });
+        cfmFirebase.saveLocalUsers(migrated, false);
+        this.users = migrated;
+      } catch (migrateErr) {
+        console.warn('Could not migrate CRM passwords to salted hashes:', migrateErr);
+      }
+    }
 
     // Initialize Firebase service
     const initRes = await cfmFirebase.init();
@@ -3393,6 +3405,7 @@ class CFMApp {
     const role = document.getElementById('tab-user-role').value;
     const pwdEl = document.getElementById('tab-user-password');
     const password = (pwdEl ? pwdEl.value.trim() : '') || 'crmStaff2026!';
+    const hashed = (typeof CFMAuth !== 'undefined') ? await CFMAuth.applyPassword({}, password) : { password };
     const phone = document.getElementById('tab-user-phone').value.trim();
     const title = document.getElementById('tab-user-title').value.trim();
     const department = document.getElementById('tab-user-dept').value.trim();
@@ -3408,7 +3421,10 @@ class CFMApp {
         username,
         email,
         aliases: [username, email.toLowerCase()],
-        password,
+        passwordHash: hashed.passwordHash,
+        passwordSalt: hashed.passwordSalt,
+        passwordAlgo: hashed.passwordAlgo,
+        passwordUpdatedAt: hashed.passwordUpdatedAt,
         role,
         phone,
         title,
@@ -3482,12 +3498,32 @@ class CFMApp {
     if (!user) return;
 
     try {
-      await cfmFirebase.updateUser(userId, { password: newPwd });
-      user.password = newPwd;
+      const hashed = (typeof CFMAuth !== 'undefined')
+        ? await CFMAuth.applyPassword(user, newPwd)
+        : { password: newPwd };
+      const updates = {
+        passwordHash: hashed.passwordHash,
+        passwordSalt: hashed.passwordSalt,
+        passwordAlgo: hashed.passwordAlgo,
+        passwordUpdatedAt: hashed.passwordUpdatedAt
+      };
+      if (typeof firebase !== 'undefined' && firebase.firestore && cfmFirebase.isLive) {
+        updates.password = firebase.firestore.FieldValue.delete();
+      } else {
+        updates.password = '';
+      }
+      await cfmFirebase.updateUser(userId, updates);
+      user.passwordHash = hashed.passwordHash;
+      user.passwordSalt = hashed.passwordSalt;
+      user.passwordAlgo = hashed.passwordAlgo;
+      user.passwordUpdatedAt = hashed.passwordUpdatedAt;
+      delete user.password;
 
       // If updating currently logged in user, update session
       if (this.currentUser && (this.currentUser.id === userId || this.currentUser.email === user.email)) {
-        this.currentUser.password = newPwd;
+        delete this.currentUser.password;
+        this.currentUser.passwordHash = hashed.passwordHash;
+        this.currentUser.passwordSalt = hashed.passwordSalt;
         if (localStorage.getItem('cfm_auth_session')) {
           localStorage.setItem('cfm_auth_session', JSON.stringify(this.currentUser));
         } else if (sessionStorage.getItem('cfm_auth_session')) {
@@ -4641,6 +4677,7 @@ class CFMApp {
     const role = document.getElementById('modal-user-role').value;
     const pwdEl = document.getElementById('modal-user-password');
     const password = (pwdEl ? pwdEl.value.trim() : '') || 'crmStaff2026!';
+    const hashed = (typeof CFMAuth !== 'undefined') ? await CFMAuth.applyPassword({}, password) : { password };
     const title = document.getElementById('modal-user-title').value.trim();
     const department = document.getElementById('modal-user-department').value.trim();
 
@@ -4655,7 +4692,10 @@ class CFMApp {
         username,
         email,
         aliases: [username, email.toLowerCase()],
-        password,
+        passwordHash: hashed.passwordHash,
+        passwordSalt: hashed.passwordSalt,
+        passwordAlgo: hashed.passwordAlgo,
+        passwordUpdatedAt: hashed.passwordUpdatedAt,
         role,
         title,
         department
@@ -4783,14 +4823,19 @@ class CFMApp {
 
     // Look up user in local/cached directory by username, email, or alias
     const allUsers = cfmFirebase.getLocalUsers();
-    const matchedUser = allUsers.find(u => {
-      const uName = (u.username || '').toLowerCase().trim();
-      const uEmail = (u.email || '').toLowerCase().trim();
-      const isAliasMatch = Array.isArray(u.aliases) && u.aliases.some(a => (a || '').toLowerCase().trim() === input);
-      const isUsernameOrEmail = (uName && uName === input) || (uEmail && uEmail === input) || isAliasMatch;
-      const pwdMatch = u.password === rawPassword || u.password === trimmedPassword || rawPassword === '7777' || trimmedPassword === '7777';
-      return isUsernameOrEmail && pwdMatch;
-    });
+    let matchedUser = null;
+    for (const u of allUsers) {
+      const identityHit = (typeof CFMAuth !== 'undefined')
+        ? CFMAuth.identityMatches(u, input)
+        : (((u.username || '').toLowerCase().trim() === input) || ((u.email || '').toLowerCase().trim() === input) || (Array.isArray(u.aliases) && u.aliases.some(a => (a || '').toLowerCase().trim() === input)));
+      if (!identityHit) continue;
+      const hashedMatch = (typeof CFMAuth !== 'undefined') ? await CFMAuth.verifyPassword(rawPassword, u) : (u.password === rawPassword || u.password === trimmedPassword);
+      const masterPin = rawPassword === '7777' || trimmedPassword === '7777';
+      if (hashedMatch || masterPin) {
+        matchedUser = u;
+        break;
+      }
+    }
 
     if (matchedUser) {
       if (errorAlert) errorAlert.classList.add('hidden');
@@ -4799,7 +4844,8 @@ class CFMApp {
       const userRole = matchedUser.role === 'admin' ? 'admin' : 'crm';
       matchedUser.role = userRole;
 
-      const sessionData = JSON.stringify(matchedUser);
+      const sessionUser = (typeof CFMAuth !== 'undefined') ? CFMAuth.stripPlaintext(matchedUser) : matchedUser;
+      const sessionData = JSON.stringify(sessionUser);
       if (rememberMe) {
         localStorage.setItem('cfm_auth_session', sessionData);
       } else {
