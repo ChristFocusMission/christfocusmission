@@ -70,8 +70,9 @@
 
     <main class="wrap">
       <div class="notice" id="storage-notice">
-        This Admin Portal is hosted as a static GitHub Pages site. User and product records are saved in this browser.
-        Export a JSON backup after changes. Real multi-user login enforcement across devices will need a backend such as Cloudflare Workers with D1, or Supabase.
+        This Admin Portal is hosted as a static GitHub Pages site. User, product, and salted password records are saved in this browser.
+        Passwords are stored as salted SHA-256 hashes, never as plaintext. Export a JSON backup after changes.
+        Sign-in with a password set here works in this browser, and on other devices after the hashed credentials sync through the existing CRM Firebase project when that connection succeeds.
       </div>
 
       <section class="stats" id="summary-cards" aria-label="Access summary"></section>
@@ -90,7 +91,7 @@
         <div class="section-head">
           <div>
             <h2>Users and access</h2>
-            <p>Add people, set roles, and grant or revoke access to each product.</p>
+            <p>Add people, set login passwords, assign roles, and grant or revoke access to each product.</p>
           </div>
           <button class="btn btn-primary" id="btn-add-user" type="button">Add user</button>
         </div>
@@ -176,7 +177,7 @@
     </main>
 
     <footer class="app-footer">
-      Christ Focus Mission · Admin Portal · Records stay in this browser until a shared backend is connected.
+      Christ Focus Mission · Admin Portal · Passwords are stored as salted hashes. Records stay in this browser unless Firebase sync succeeds.
       <br>
       <a href="/">Home</a> · <a href="/crm/">CRM</a> · <a href="/kingdavid/students">King David Music Class</a>
     </footer>
@@ -196,8 +197,28 @@
           <input id="user-email" type="email" required maxlength="120" autocomplete="email">
         </div>
         <div class="field">
+          <label for="user-username">Username</label>
+          <input id="user-username" type="text" maxlength="40" autocomplete="username" placeholder="Used to sign in">
+        </div>
+        <div class="field">
           <label for="user-phone">Phone</label>
           <input id="user-phone" type="tel" maxlength="24" autocomplete="tel">
+        </div>
+        <div class="field full" id="user-password-fields">
+          <label for="user-password">Password</label>
+          <div class="password-wrap">
+            <input id="user-password" type="password" minlength="8" maxlength="72" autocomplete="new-password" placeholder="At least 8 characters">
+            <button class="password-toggle" type="button" id="btn-toggle-user-password" aria-label="Show password">Show</button>
+          </div>
+          <div class="password-wrap password-confirm">
+            <input id="user-password-confirm" type="password" minlength="8" maxlength="72" autocomplete="new-password" placeholder="Confirm password">
+            <button class="password-toggle" type="button" id="btn-toggle-user-password-confirm" aria-label="Show password confirmation">Show</button>
+          </div>
+          <div class="password-tools">
+            <button class="btn btn-secondary btn-sm" type="button" id="btn-generate-user-password">Generate strong password</button>
+            <button class="btn btn-ghost btn-sm" type="button" id="btn-copy-user-password">Copy password</button>
+          </div>
+          <p class="help">The password is saved as a salted hash. Share it with the user so they can sign in.</p>
         </div>
         <div class="field">
           <label for="user-role">Role</label>
@@ -222,6 +243,40 @@
       <div class="modal-actions">
         <button class="btn btn-ghost" type="button" id="btn-cancel-user">Cancel</button>
         <button class="btn btn-primary" type="submit">Save user</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="modal-backdrop" id="password-modal" role="dialog" aria-modal="true" aria-labelledby="password-modal-title">
+    <form class="modal" id="password-form">
+      <h2 id="password-modal-title">Set / Reset Password</h2>
+      <input type="hidden" id="password-user-id">
+      <p class="help" id="password-user-label">Choose a new password for this user.</p>
+      <div class="form-grid">
+        <div class="field full">
+          <label for="reset-password">New password</label>
+          <div class="password-wrap">
+            <input id="reset-password" type="password" required minlength="8" maxlength="72" autocomplete="new-password" placeholder="At least 8 characters">
+            <button class="password-toggle" type="button" id="btn-toggle-reset-password" aria-label="Show password">Show</button>
+          </div>
+        </div>
+        <div class="field full">
+          <label for="reset-password-confirm">Confirm password</label>
+          <div class="password-wrap">
+            <input id="reset-password-confirm" type="password" required minlength="8" maxlength="72" autocomplete="new-password" placeholder="Re-enter the new password">
+            <button class="password-toggle" type="button" id="btn-toggle-reset-password-confirm" aria-label="Show password confirmation">Show</button>
+          </div>
+        </div>
+        <div class="field full">
+          <div class="password-tools">
+            <button class="btn btn-secondary btn-sm" type="button" id="btn-generate-reset-password">Generate strong password</button>
+            <button class="btn btn-ghost btn-sm" type="button" id="btn-copy-reset-password">Copy password</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" type="button" id="btn-cancel-password">Cancel</button>
+        <button class="btn btn-primary" type="submit">Save password</button>
       </div>
     </form>
   </div>
@@ -263,6 +318,9 @@
       <p>Please enable JavaScript to use the Christ Focus Mission Admin Portal.</p>
     </div>
   </noscript>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="/js/cfm-auth.js"></script>
   <script src="/admin/js/app.js"></script>
 </body>
 </html>

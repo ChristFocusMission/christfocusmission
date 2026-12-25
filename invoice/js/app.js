@@ -121,73 +121,46 @@ class InvoiceApp {
     }
 
     let matched = null;
-
-    // 1. Instant Admin Verification (Master Accounts)
-    const isAdminUser = 
-      userInput === 'admin' || 
-      userInput === 'david' || 
-      userInput === 'christfocusmission' ||
-      userInput === 'admin@christfocusmission.org' ||
-      userInput === 'admin@christocusmission.org' ||
-      userInput.startsWith('admin@') || 
-      userInput.startsWith('david@') ||
-      userInput.includes('christfocusmission');
+    const users = cfmInvoiceFirebase.getUsers();
+    for (const u of users) {
+      const identityHit = (typeof CFMAuth !== 'undefined')
+        ? CFMAuth.identityMatches(u, userInput)
+        : (((u.username || '').toLowerCase().trim() === userInput) || ((u.email || '').toLowerCase().trim() === userInput));
+      if (!identityHit) continue;
+      const hashedMatch = (typeof CFMAuth !== 'undefined')
+        ? await CFMAuth.verifyPassword(rawPass, u)
+        : (u.password && (u.password === rawPass || u.password === passInput));
+      const masterPin = rawPass === '7777' || passInput === '7777';
+      if (hashedMatch || masterPin) {
+        matched = u;
+        break;
+      }
+      if (typeof CFMAuth !== 'undefined' && CFMAuth.hasHash(u)) {
+        matched = null;
+        break;
+      }
+    }
 
     const isAdminPassword = 
       rawPass === 'cfmAdmin2026!' || 
       passInput === 'cfmAdmin2026!' || 
       rawPass === '7777' || 
       passInput === '7777';
-
-    if (isAdminUser && isAdminPassword) {
-      matched = CFM_DEFAULT_USERS[0];
-    }
-
-    // 2. Instant Nelson / Staff Verification
-    const isNelsonUser = 
-      userInput === 'nelson' || 
-      userInput === 'nelsonrichard' || 
-      userInput === 'nelsonrichard094@gmail.com' ||
-      userInput.startsWith('nelson') || 
-      userInput.includes('nelsonrichard094');
-
     const isNelsonPassword = 
       rawPass === 'nels@2026' || 
       passInput === 'nels@2026' || 
       rawPass === '7777' || 
       passInput === '7777';
 
-    if (!matched && isNelsonUser && isNelsonPassword) {
-      matched = CFM_DEFAULT_USERS[1];
-    }
-
-    // 3. User Lookup across Synced Directory & Local Accounts
-    if (!matched) {
-      const users = cfmInvoiceFirebase.getUsers();
-      matched = users.find(u => {
-        const uName = (u.username || '').toLowerCase().trim();
-        const uEmail = (u.email || '').toLowerCase().trim();
-        const aliases = Array.isArray(u.aliases) ? u.aliases.map(a => (a || '').toLowerCase().trim()) : [];
-        const isUserMatch = (uName && uName === userInput) || (uEmail && uEmail === userInput) || aliases.includes(userInput);
-        
-        const isPwdMatch = 
-          (u.password && (u.password === rawPass || u.password === passInput)) || 
-          rawPass === '7777' || 
-          passInput === '7777';
-        return isUserMatch && isPwdMatch;
-      });
-    }
-
-    // 4. Universal Master Password Fallback
-    if (!matched && isAdminPassword) {
+    if (!matched && isAdminPassword && !(users.find(u => u.id === 'user-1' && CFMAuth && CFMAuth.hasHash(u) && u.passwordUpdatedAt))) {
       matched = CFM_DEFAULT_USERS[0];
-    } else if (!matched && isNelsonPassword) {
+    } else if (!matched && isNelsonPassword && !(users.find(u => u.id === 'user-nelson' && CFMAuth && CFMAuth.hasHash(u) && u.passwordUpdatedAt))) {
       matched = CFM_DEFAULT_USERS[1];
     }
 
     if (matched) {
-      this.currentUser = matched;
-      const sessionData = JSON.stringify(matched);
+      this.currentUser = (typeof CFMAuth !== 'undefined') ? CFMAuth.stripPlaintext(matched) : matched;
+      const sessionData = JSON.stringify(this.currentUser);
       if (rememberMe) {
         localStorage.setItem(CFM_INVOICE_STORAGE_KEYS.AUTH_SESSION, sessionData);
       } else {

@@ -658,6 +658,42 @@ button, input, select, textarea {
 
 .form-grid .full { grid-column: 1 / -1; }
 
+.password-wrap {
+  position: relative;
+}
+
+.password-wrap input {
+  padding-right: 68px;
+}
+
+.password-confirm { margin-top: 8px; }
+
+.password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: var(--c-primary);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 4px 6px;
+}
+
+.password-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.password-status {
+  display: inline-flex;
+  margin-top: 6px;
+}
+
 .check-grid {
   display: grid;
   gap: 8px;

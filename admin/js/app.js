@@ -31,7 +31,9 @@
     {
       id: 'user-1',
       name: 'Pastor David',
+      username: 'admin',
       email: 'admin@christfocusmission.org',
+      aliases: ['admin', 'david', 'david@christfocusmission.org', 'admin@christfocusmission.org'],
       phone: '+91 98401 23456',
       role: 'Admin',
       status: 'active',
@@ -43,7 +45,9 @@
     {
       id: 'user-nelson',
       name: 'Nelson Richard',
+      username: 'nelson',
       email: 'nelsonrichard094@gmail.com',
+      aliases: ['nelson', 'nelsonrichard', 'nelsonrichard094', 'nelsonrichard094@gmail.com'],
       phone: '',
       role: 'Admin',
       status: 'active',
@@ -54,8 +58,23 @@
     }
   ];
 
+  var DEFAULT_PASSWORDS = {
+    'user-1': 'cfmAdmin2026!',
+    'user-nelson': 'nels@2026'
+  };
+
+  var FIREBASE_CONFIG = {
+    apiKey: 'AIzaSyAyoxnt1x07052JMsHxlNpQlMWJpvOeNis',
+    authDomain: 'cfmcrm.firebaseapp.com',
+    projectId: 'cfmcrm',
+    storageBucket: 'cfmcrm.firebasestorage.app',
+    messagingSenderId: '870114446681',
+    appId: '1:870114446681:web:c4b46027cb81c22e5e1048'
+  };
+
   var FALLBACK_ADMINS = [
     {
+      id: 'user-1',
       username: 'admin',
       email: 'admin@christfocusmission.org',
       aliases: ['admin', 'david', 'david@christfocusmission.org', 'admin@christfocusmission.org'],
@@ -65,6 +84,7 @@
       active: true
     },
     {
+      id: 'user-nelson',
       username: 'nelson',
       email: 'nelsonrichard094@gmail.com',
       aliases: ['nelson', 'nelsonrichard', 'nelsonrichard094', 'nelsonrichard094@gmail.com'],
@@ -147,10 +167,21 @@
       if (!(id in access)) access[id] = incoming[id] === true;
     });
     var role = user.role === 'Teacher' || user.role === 'Staff' || user.role === 'Admin' ? user.role : 'Staff';
-    return {
+    var email = String(user.email || '').trim();
+    var username = String(user.username || '').trim().toLowerCase().replace(/[^a-z0-9._-]/g, '');
+    if (!username) username = CFMAuth.usernameFromEmail(email);
+    var aliases = Array.isArray(user.aliases) ? user.aliases.map(function (alias) {
+      return String(alias || '').trim().toLowerCase();
+    }).filter(Boolean) : [];
+    [username, email.toLowerCase()].forEach(function (alias) {
+      if (alias && aliases.indexOf(alias) === -1) aliases.push(alias);
+    });
+    var next = {
       id: user.id || uid('user'),
       name: String(user.name || '').trim(),
-      email: String(user.email || '').trim(),
+      username: username,
+      email: email,
+      aliases: aliases,
       phone: String(user.phone || '').trim(),
       role: role,
       status: user.status === 'inactive' ? 'inactive' : 'active',
@@ -158,6 +189,13 @@
       createdAt: user.createdAt || nowIso(),
       updatedAt: user.updatedAt || nowIso()
     };
+    if (user.passwordHash && user.passwordSalt) {
+      next.passwordHash = String(user.passwordHash);
+      next.passwordSalt = String(user.passwordSalt);
+      next.passwordAlgo = user.passwordAlgo || CFMAuth.ALGO;
+      next.passwordUpdatedAt = user.passwordUpdatedAt || next.updatedAt;
+    }
+    return next;
   }
 
   function defaultState() {
@@ -181,7 +219,8 @@
             return normalizeUser(user, state.products);
           });
           ensureSeedProducts();
-          return;
+          ensureSeedUsers();
+          return parsed;
         }
       }
     } catch (err) {
@@ -191,6 +230,21 @@
     state.products = seeded.products;
     state.users = seeded.users;
     saveState();
+    return { products: state.products, users: state.users, seeded: true };
+  }
+
+  function ensureSeedUsers() {
+    var changed = false;
+    DEFAULT_USERS.forEach(function (seed) {
+      var exists = state.users.some(function (user) {
+        return user.id === seed.id || (user.email && user.email.toLowerCase() === seed.email.toLowerCase());
+      });
+      if (!exists) {
+        state.users.push(normalizeUser(seed, state.products));
+        changed = true;
+      }
+    });
+    if (changed) saveState();
   }
 
   function ensureSeedProducts() {
@@ -207,9 +261,14 @@
     if (changed) saveState();
   }
 
+  function publicUser(user) {
+    return CFMAuth.stripPlaintext(user);
+  }
+
   function saveState() {
+    state.users = state.users.map(publicUser);
     localStorage.setItem(STORAGE_KEY, JSON.stringify({
-      version: 1,
+      version: 2,
       savedAt: nowIso(),
       products: state.products,
       users: state.users
@@ -231,23 +290,59 @@
     return FALLBACK_ADMINS;
   }
 
-  function matchLogin(input, password) {
-    var needle = String(input || '').trim().toLowerCase();
-    var secret = String(password || '');
-    var trimmed = secret.trim();
-    var users = crmDirectory().concat(FALLBACK_ADMINS);
-    for (var i = 0; i < users.length; i += 1) {
-      var user = users[i];
-      if (user.active === false) continue;
-      var username = String(user.username || '').toLowerCase();
-      var email = String(user.email || '').toLowerCase();
-      var aliases = Array.isArray(user.aliases) ? user.aliases : [];
-      var aliasHit = aliases.some(function (alias) {
-        return String(alias || '').toLowerCase() === needle;
-      });
-      var identityHit = username === needle || email === needle || aliasHit;
-      var passwordHit = user.password === secret || user.password === trimmed;
-      if (identityHit && passwordHit) return user;
+  function portalLoginUsers() {
+    return state.users.map(function (user) {
+      return {
+        id: user.id,
+        name: user.name,
+        username: user.username,
+        email: user.email,
+        aliases: user.aliases,
+        role: user.role === 'Admin' ? 'admin' : 'crm',
+        active: user.status === 'active',
+        passwordHash: user.passwordHash,
+        passwordSalt: user.passwordSalt,
+        passwordAlgo: user.passwordAlgo
+      };
+    });
+  }
+
+  function findStoredUser(list, candidate) {
+    if (!candidate) return null;
+    return (list || []).find(function (user) {
+      return (candidate.id && user.id === candidate.id) ||
+        (candidate.email && user.email && user.email.toLowerCase() === String(candidate.email).toLowerCase()) ||
+        (candidate.username && user.username && user.username.toLowerCase() === String(candidate.username).toLowerCase());
+    }) || null;
+  }
+
+  async function matchLogin(input, password) {
+    var portalUsers = portalLoginUsers();
+    var crmUsers = crmDirectory();
+    var pools = [portalUsers, crmUsers, FALLBACK_ADMINS];
+    for (var p = 0; p < pools.length; p += 1) {
+      var users = pools[p];
+      for (var i = 0; i < users.length; i += 1) {
+        var user = users[i];
+        if (!CFMAuth.identityMatches(user, input)) continue;
+        var storedPortal = findStoredUser(state.users, user);
+        if (storedPortal && storedPortal.status === 'inactive') return null;
+        if (user.active === false || user.status === 'inactive') continue;
+        var storedCrm = findStoredUser(crmUsers, user);
+        var credentialUser = user;
+        if (storedPortal && CFMAuth.hasHash(storedPortal)) credentialUser = storedPortal;
+        else if (storedCrm && CFMAuth.hasCredential(storedCrm)) credentialUser = storedCrm;
+        if (await CFMAuth.verifyPassword(password, credentialUser)) {
+          return {
+            id: (storedPortal && storedPortal.id) || user.id,
+            name: (storedPortal && storedPortal.name) || user.name,
+            username: (storedPortal && storedPortal.username) || user.username,
+            email: (storedPortal && storedPortal.email) || user.email,
+            role: (storedPortal && storedPortal.role === 'Admin') || String(user.role || '').toLowerCase() === 'admin' ? 'admin' : (user.role || 'crm')
+          };
+        }
+        if (CFMAuth.hasHash(credentialUser)) return null;
+      }
     }
     return null;
   }
@@ -454,11 +549,15 @@
       var statusPill = user.status === 'active'
         ? '<span class="pill pill-on">Active</span>'
         : '<span class="pill pill-off">Inactive</span>';
+      var passwordPill = CFMAuth.hasHash(user)
+        ? '<span class="pill pill-on password-status">Password set</span>'
+        : '<span class="pill pill-off password-status">No password</span>';
       return (
         '<tr>' +
           '<td data-label="User">' +
             '<div class="user-name">' + escapeHtml(user.name) + '</div>' +
-            '<div class="user-meta">' + escapeHtml(user.email) + (user.phone ? ' · ' + escapeHtml(user.phone) : '') + '</div>' +
+            '<div class="user-meta">' + escapeHtml(user.username ? user.username + ' · ' : '') + escapeHtml(user.email) + (user.phone ? ' · ' + escapeHtml(user.phone) : '') + '</div>' +
+            passwordPill +
           '</td>' +
           '<td data-label="Role">' + rolePill(user.role) + '</td>' +
           '<td data-label="Status">' + statusPill + '</td>' +
@@ -466,6 +565,7 @@
           '<td data-label="Actions">' +
             '<div class="row-actions">' +
               '<button class="btn btn-ghost btn-sm" type="button" data-edit-user="' + escapeHtml(user.id) + '">Edit</button>' +
+              '<button class="btn btn-secondary btn-sm" type="button" data-reset-password="' + escapeHtml(user.id) + '">Set / Reset Password</button>' +
               '<button class="btn btn-ghost btn-sm" type="button" data-toggle-user="' + escapeHtml(user.id) + '">' +
                 (user.status === 'active' ? 'Deactivate' : 'Activate') +
               '</button>' +
@@ -509,17 +609,228 @@
     }).join('');
   }
 
+  function setPasswordVisible(inputId, buttonId, visible) {
+    var input = $(inputId);
+    var button = $(buttonId);
+    if (!input) return;
+    input.type = visible ? 'text' : 'password';
+    if (button) button.textContent = visible ? 'Hide' : 'Show';
+  }
+
+  function togglePasswordVisible(inputId, buttonId) {
+    var input = $(inputId);
+    if (!input) return;
+    setPasswordVisible(inputId, buttonId, input.type === 'password');
+  }
+
+  async function copyPasswordValue(inputId) {
+    var input = $(inputId);
+    var value = input ? input.value : '';
+    if (!value) {
+      toast('Generate or enter a password first');
+      return;
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(value);
+      } else {
+        input.type = 'text';
+        input.select();
+        document.execCommand('copy');
+      }
+      toast('Password copied');
+    } catch (err) {
+      toast('Could not copy the password');
+    }
+  }
+
+  function fillGeneratedPassword(passwordId, confirmId, toggleId, confirmToggleId) {
+    var generated = CFMAuth.generatePassword(14);
+    $(passwordId).value = generated;
+    if ($(confirmId)) $(confirmId).value = generated;
+    setPasswordVisible(passwordId, toggleId, true);
+    if (confirmId) setPasswordVisible(confirmId, confirmToggleId, true);
+    toast('Strong password generated');
+  }
+
   function openUserModal(user) {
     $('user-modal-title').textContent = user ? 'Edit user' : 'Add user';
     $('user-id').value = user ? user.id : '';
     $('user-name').value = user ? user.name : '';
     $('user-email').value = user ? user.email : '';
+    $('user-username').value = user ? user.username : '';
     $('user-phone').value = user ? user.phone : '';
     $('user-role').value = user ? user.role : 'Staff';
     $('user-status').value = user ? user.status : 'active';
+    $('user-password').value = '';
+    $('user-password-confirm').value = '';
+    $('user-password').required = !user;
+    $('user-password-confirm').required = !user;
+    $('user-password-fields').classList.toggle('hidden', !!user);
+    setPasswordVisible('user-password', 'btn-toggle-user-password', false);
+    setPasswordVisible('user-password-confirm', 'btn-toggle-user-password-confirm', false);
     fillAccessGrid(user ? user.productAccess : {});
     openModal('user-modal');
     $('user-name').focus();
+  }
+
+  function openPasswordModal(user) {
+    if (!user) return;
+    $('password-user-id').value = user.id;
+    $('password-user-label').textContent = 'Set a new login password for ' + user.name + ' (' + (user.username || user.email) + ').';
+    $('reset-password').value = '';
+    $('reset-password-confirm').value = '';
+    setPasswordVisible('reset-password', 'btn-toggle-reset-password', false);
+    setPasswordVisible('reset-password-confirm', 'btn-toggle-reset-password-confirm', false);
+    openModal('password-modal');
+    $('reset-password').focus();
+  }
+
+  function validatePasswordPair(password, confirm) {
+    if (!password || password.length < 8) return 'Password must be at least 8 characters.';
+    if (password !== confirm) return 'Passwords do not match.';
+    return '';
+  }
+
+  function crmRoleFor(user) {
+    return user.role === 'Admin' ? 'admin' : 'crm';
+  }
+
+  function crmRecordFromPortalUser(user) {
+    return CFMAuth.stripPlaintext({
+      id: user.id,
+      name: user.name,
+      username: user.username,
+      email: user.email,
+      aliases: user.aliases,
+      phone: user.phone,
+      role: crmRoleFor(user),
+      title: user.role,
+      active: user.status === 'active',
+      passwordHash: user.passwordHash,
+      passwordSalt: user.passwordSalt,
+      passwordAlgo: user.passwordAlgo,
+      passwordUpdatedAt: user.passwordUpdatedAt,
+      updatedAt: user.updatedAt,
+      createdAt: user.createdAt
+    });
+  }
+
+  function syncCrmLocalUser(user, remove) {
+    var users = crmDirectory().slice();
+    var idx = users.findIndex(function (item) {
+      return item.id === user.id ||
+        (item.email && user.email && item.email.toLowerCase() === user.email.toLowerCase()) ||
+        (item.username && user.username && item.username.toLowerCase() === user.username.toLowerCase());
+    });
+    if (remove) {
+      if (idx !== -1 && user.id !== 'user-1' && user.id !== 'user-nelson') {
+        users.splice(idx, 1);
+      }
+    } else if (idx === -1) {
+      users.push(crmRecordFromPortalUser(user));
+    } else {
+      users[idx] = Object.assign({}, users[idx], crmRecordFromPortalUser(user), { id: users[idx].id || user.id });
+      delete users[idx].password;
+    }
+    localStorage.setItem(CRM_USERS_KEY, JSON.stringify(users.map(CFMAuth.stripPlaintext)));
+  }
+
+  function initFirebase() {
+    try {
+      if (typeof firebase === 'undefined') return null;
+      if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+      return firebase.firestore();
+    } catch (err) {
+      console.warn('Firebase is unavailable for admin password sync:', err);
+      return null;
+    }
+  }
+
+  async function syncFirebaseUser(user, remove) {
+    var db = initFirebase();
+    if (!db) return false;
+    try {
+      var docId = user.id;
+      var snapshot = await db.collection('cfm_users').where('email', '==', user.email).limit(1).get();
+      if (!snapshot.empty) docId = snapshot.docs[0].id;
+      var ref = db.collection('cfm_users').doc(docId);
+      if (remove) {
+        if (user.id !== 'user-1' && user.id !== 'user-nelson') await ref.delete();
+        return true;
+      }
+      var payload = crmRecordFromPortalUser(user);
+      payload.password = firebase.firestore.FieldValue.delete();
+      await ref.set(payload, { merge: true });
+      return true;
+    } catch (err) {
+      console.warn('Could not sync hashed password to Firebase:', err);
+      return false;
+    }
+  }
+
+  function withTimeout(promise, ms) {
+    return new Promise(function (resolve) {
+      var settled = false;
+      var timer = setTimeout(function () {
+        if (!settled) {
+          settled = true;
+          resolve(false);
+        }
+      }, ms);
+      promise.then(function (value) {
+        if (!settled) {
+          settled = true;
+          clearTimeout(timer);
+          resolve(value);
+        }
+      }).catch(function () {
+        if (!settled) {
+          settled = true;
+          clearTimeout(timer);
+          resolve(false);
+        }
+      });
+    });
+  }
+
+  function persistUserCredentials(user, remove) {
+    syncCrmLocalUser(user, remove);
+    withTimeout(syncFirebaseUser(user, remove), 2500);
+  }
+
+  async function migrateAndSeedPasswords(parsed) {
+    var sourceUsers = parsed && Array.isArray(parsed.users) ? parsed.users : [];
+    var changed = false;
+    for (var i = 0; i < state.users.length; i += 1) {
+      var user = state.users[i];
+      var original = sourceUsers.find(function (item) { return item.id === user.id; }) || {};
+      if (CFMAuth.hasHash(user)) {
+        if (original.password) changed = true;
+        continue;
+      }
+      var fallback = original.password || DEFAULT_PASSWORDS[user.id] || '';
+      if (!fallback) {
+        var crmMatch = findStoredUser(crmDirectory(), user);
+        if (crmMatch && crmMatch.password) fallback = crmMatch.password;
+        if (crmMatch && CFMAuth.hasHash(crmMatch)) {
+          user.passwordHash = crmMatch.passwordHash;
+          user.passwordSalt = crmMatch.passwordSalt;
+          user.passwordAlgo = crmMatch.passwordAlgo || CFMAuth.ALGO;
+          user.passwordUpdatedAt = crmMatch.passwordUpdatedAt || nowIso();
+          changed = true;
+          continue;
+        }
+      }
+      if (!fallback) continue;
+      var hashed = await CFMAuth.applyPassword(user, fallback);
+      state.users[i] = normalizeUser(hashed, state.products);
+      changed = true;
+    }
+    if (changed) saveState();
+    for (var j = 0; j < state.users.length; j += 1) {
+      if (CFMAuth.hasHash(state.users[j])) syncCrmLocalUser(state.users[j], false);
+    }
   }
 
   function openProductModal(product) {
@@ -566,7 +877,7 @@
         exportedAt: nowIso(),
         organization: 'Christ Focus Mission',
         products: state.products,
-        users: state.users
+        users: state.users.map(publicUser)
       }, null, 2),
       'application/json'
     );
@@ -602,9 +913,13 @@
           return normalizeUser(user, state.products);
         });
         ensureSeedProducts();
-        saveState();
-        renderAll();
-        toast('Backup imported');
+        ensureSeedUsers();
+        migrateAndSeedPasswords(parsed).then(function () {
+          saveState();
+          renderAll();
+          toast('Backup imported');
+        });
+        return;
       } catch (err) {
         toast('Could not import that backup file');
       }
@@ -613,10 +928,10 @@
   }
 
   function bindEvents() {
-    $('login-form').addEventListener('submit', function (event) {
+    $('login-form').addEventListener('submit', async function (event) {
       event.preventDefault();
       var error = $('login-error');
-      var matched = matchLogin($('login-username').value, $('login-password').value);
+      var matched = await matchLogin($('login-username').value, $('login-password').value);
       if (!matched) {
         error.textContent = 'Invalid username, email, or password.';
         error.classList.remove('hidden');
@@ -658,6 +973,38 @@
     $('btn-cancel-user').addEventListener('click', function () {
       closeModal('user-modal');
     });
+    $('btn-cancel-password').addEventListener('click', function () {
+      closeModal('password-modal');
+    });
+    $('btn-toggle-user-password').addEventListener('click', function () {
+      togglePasswordVisible('user-password', 'btn-toggle-user-password');
+    });
+    $('btn-toggle-user-password-confirm').addEventListener('click', function () {
+      togglePasswordVisible('user-password-confirm', 'btn-toggle-user-password-confirm');
+    });
+    $('btn-toggle-reset-password').addEventListener('click', function () {
+      togglePasswordVisible('reset-password', 'btn-toggle-reset-password');
+    });
+    $('btn-toggle-reset-password-confirm').addEventListener('click', function () {
+      togglePasswordVisible('reset-password-confirm', 'btn-toggle-reset-password-confirm');
+    });
+    $('btn-generate-user-password').addEventListener('click', function () {
+      fillGeneratedPassword('user-password', 'user-password-confirm', 'btn-toggle-user-password', 'btn-toggle-user-password-confirm');
+    });
+    $('btn-generate-reset-password').addEventListener('click', function () {
+      fillGeneratedPassword('reset-password', 'reset-password-confirm', 'btn-toggle-reset-password', 'btn-toggle-reset-password-confirm');
+    });
+    $('btn-copy-user-password').addEventListener('click', function () {
+      copyPasswordValue('user-password');
+    });
+    $('btn-copy-reset-password').addEventListener('click', function () {
+      copyPasswordValue('reset-password');
+    });
+    $('user-email').addEventListener('blur', function () {
+      if (!$('user-id').value && !$('user-username').value) {
+        $('user-username').value = CFMAuth.usernameFromEmail($('user-email').value);
+      }
+    });
     $('btn-add-product').addEventListener('click', function () {
       openProductModal(null);
     });
@@ -665,18 +1012,24 @@
       closeModal('product-modal');
     });
 
-    $('user-form').addEventListener('submit', function (event) {
+    $('user-form').addEventListener('submit', async function (event) {
       event.preventDefault();
       var id = $('user-id').value;
+      var existing = id ? state.users.find(function (user) { return user.id === id; }) : null;
       var payload = normalizeUser({
         id: id || uid('user'),
         name: $('user-name').value,
+        username: $('user-username').value,
         email: $('user-email').value,
         phone: $('user-phone').value,
         role: $('user-role').value,
         status: $('user-status').value,
         productAccess: collectAccessFromForm(),
-        createdAt: id ? undefined : nowIso(),
+        passwordHash: existing ? existing.passwordHash : undefined,
+        passwordSalt: existing ? existing.passwordSalt : undefined,
+        passwordAlgo: existing ? existing.passwordAlgo : undefined,
+        passwordUpdatedAt: existing ? existing.passwordUpdatedAt : undefined,
+        createdAt: existing ? existing.createdAt : nowIso(),
         updatedAt: nowIso()
       }, state.products);
       if (!payload.name || !payload.email) {
@@ -684,11 +1037,19 @@
         return;
       }
       var duplicate = state.users.some(function (user) {
-        return user.email.toLowerCase() === payload.email.toLowerCase() && user.id !== payload.id;
+        return (user.email.toLowerCase() === payload.email.toLowerCase() || user.username === payload.username) && user.id !== payload.id;
       });
       if (duplicate) {
-        toast('That email is already in the directory');
+        toast('That email or username is already in the directory');
         return;
+      }
+      if (!id) {
+        var passwordError = validatePasswordPair($('user-password').value, $('user-password-confirm').value);
+        if (passwordError) {
+          toast(passwordError);
+          return;
+        }
+        payload = normalizeUser(await CFMAuth.applyPassword(payload, $('user-password').value), state.products);
       }
       if (id) {
         state.users = state.users.map(function (user) {
@@ -699,11 +1060,34 @@
         toast('User updated');
       } else {
         state.users.push(payload);
-        toast('User added');
+        toast('User added with a login password');
       }
       saveState();
+      persistUserCredentials(payload, false);
       closeModal('user-modal');
       renderAll();
+    });
+
+    $('password-form').addEventListener('submit', async function (event) {
+      event.preventDefault();
+      var id = $('password-user-id').value;
+      var target = state.users.find(function (user) { return user.id === id; });
+      if (!target) return;
+      var passwordError = validatePasswordPair($('reset-password').value, $('reset-password-confirm').value);
+      if (passwordError) {
+        toast(passwordError);
+        return;
+      }
+      var updated = normalizeUser(await CFMAuth.applyPassword(target, $('reset-password').value), state.products);
+      updated.updatedAt = nowIso();
+      state.users = state.users.map(function (user) {
+        return user.id === id ? updated : user;
+      });
+      saveState();
+      persistUserCredentials(updated, false);
+      closeModal('password-modal');
+      renderAll();
+      toast('Password updated for ' + updated.name);
     });
 
     $('product-form').addEventListener('submit', function (event) {
@@ -744,19 +1128,26 @@
 
     $('users-body').addEventListener('click', function (event) {
       var editId = event.target.getAttribute('data-edit-user');
+      var resetId = event.target.getAttribute('data-reset-password');
       var toggleId = event.target.getAttribute('data-toggle-user');
       var removeId = event.target.getAttribute('data-remove-user');
       if (editId) {
         openUserModal(state.users.find(function (user) { return user.id === editId; }));
       }
+      if (resetId) {
+        openPasswordModal(state.users.find(function (user) { return user.id === resetId; }));
+      }
       if (toggleId) {
+        var toggled = null;
         state.users = state.users.map(function (user) {
           if (user.id !== toggleId) return user;
           user.status = user.status === 'active' ? 'inactive' : 'active';
           user.updatedAt = nowIso();
+          toggled = user;
           return user;
         });
         saveState();
+        if (toggled) persistUserCredentials(toggled, false);
         renderAll();
         toast('User status updated');
       }
@@ -766,6 +1157,7 @@
         if (!window.confirm('Remove ' + target.name + ' from the directory?')) return;
         state.users = state.users.filter(function (user) { return user.id !== removeId; });
         saveState();
+        persistUserCredentials(target, true);
         renderAll();
         toast('User removed');
       }
@@ -775,12 +1167,15 @@
       var userId = event.target.getAttribute('data-access-user');
       var productId = event.target.getAttribute('data-access-product');
       if (!userId || !productId) return;
+      var accessUser = null;
       state.users = state.users.map(function (user) {
         if (user.id !== userId) return user;
         user.productAccess[productId] = event.target.checked;
         user.updatedAt = nowIso();
+        accessUser = user;
         return user;
       });
+      if (accessUser) persistUserCredentials(accessUser, false);
       saveState();
       renderSummary();
       toast(event.target.checked ? 'Product access granted' : 'Product access revoked');
@@ -829,8 +1224,9 @@
     });
   }
 
-  function init() {
-    loadState();
+  async function init() {
+    var parsed = loadState();
+    await migrateAndSeedPasswords(parsed);
     bindEvents();
     if (restoreSession()) {
       showApp(true);
