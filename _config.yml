@@ -1,0 +1,7 @@
+# GitHub Pages builds this site with Jekyll. The King David support page lives in
+# _includes/kingdavid-support.html and is rendered at both /give/ and /kingdavid/support/.
+exclude:
+  - Gemfile
+  - Gemfile.lock
+  - node_modules
+  - vendor
