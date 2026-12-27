@@ -55,12 +55,17 @@
   .left-col h1,.left-col .lead,.left-col .live{align-self:stretch;width:100%}
   .left-col .live{margin-top:auto}
   .watch-story{align-self:flex-start;width:auto}
+  .hero-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 22px}
+  .hero-actions .watch-story{margin:0}
+  .share-wa{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 16px;border-radius:999px;border:1.5px solid rgba(250,246,238,.5);background:rgba(20,27,52,.32);color:var(--cream);font:800 14.5px "Nunito",sans-serif;text-decoration:none;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:background .15s,border-color .15s,transform .15s}
+  .share-wa:hover{background:rgba(20,27,52,.52);border-color:rgba(250,246,238,.8);transform:translateY(-1px)}
+  .share-wa svg{width:16px;height:16px;flex-shrink:0}
 
   .eyebrow{display:inline-flex;align-items:center;gap:6px;background:var(--gold-soft);color:var(--ink);font-weight:800;font-size:12px;letter-spacing:.07em;text-transform:uppercase;padding:6px 12px;border-radius:999px}
   h1{font-size:clamp(26px,3.6vw,44px);font-weight:700;margin:14px 0 12px;letter-spacing:-.02em;color:#fff;text-shadow:0 3px 16px rgba(0,0,0,.45)}
   h1 em{font-style:italic;color:var(--amber);position:relative}
   .lead{font-size:17.5px;color:rgba(255,255,255,.94);margin:0 0 16px;max-width:44ch;text-shadow:0 2px 10px rgba(0,0,0,.45)}
-  .watch-story{display:inline-flex;align-items:center;gap:8px;margin:0 0 22px;padding:10px 16px;min-height:44px;border-radius:999px;border:1.5px solid rgba(243,201,105,.7);background:rgba(20,27,52,.42);color:var(--cream);font:800 14.5px "Nunito",sans-serif;cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:background .15s,border-color .15s,transform .15s}
+  .watch-story{display:inline-flex;align-items:center;gap:8px;margin:0;padding:10px 16px;min-height:44px;border-radius:999px;border:1.5px solid rgba(243,201,105,.7);background:rgba(20,27,52,.42);color:var(--cream);font:800 14.5px "Nunito",sans-serif;cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:background .15s,border-color .15s,transform .15s}
   .watch-story:hover{background:rgba(20,27,52,.62);border-color:var(--amber);transform:translateY(-1px)}
   .watch-story span{color:var(--amber);font-size:13px}
 
@@ -94,7 +99,8 @@
 
   /* monthly amount pills */
   .amt-label{display:block;font-weight:800;font-size:13.5px;color:var(--ink-2);margin:0 0 8px}
-  .amt-pills{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 16px}
+  .amt-pills{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 10px}
+  .impact-line{margin:0 0 14px;padding:9px 12px;border-radius:var(--r-sm);background:var(--gold-soft);color:var(--ink);font-size:13px;font-weight:700;line-height:1.4}
   .amt-pill{min-width:0;border:2px solid var(--line);background:var(--cream);border-radius:var(--r-sm);padding:11px 4px;font:800 15px "Nunito",sans-serif;color:var(--ink);cursor:pointer;transition:all .15s;text-align:center}
   .amt-pill:hover{border-color:var(--gold)}
   .amt-pill[aria-pressed="true"]{border-color:var(--gold);background:var(--gold-soft);color:var(--indigo);box-shadow:0 4px 12px -6px rgba(217,164,65,.55)}
@@ -149,6 +155,8 @@
   .milestone p{margin:0;color:var(--ink-2);font-size:15px}
   .milestone-meta{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
   .milestone-meta span{background:var(--cream);border:1px solid var(--line);border-radius:999px;padding:6px 10px;font-size:12px;font-weight:800;color:var(--ink-2)}
+  .trinity-badge{display:inline-flex;align-items:center;justify-content:center;margin-top:14px;padding:8px 12px;background:#fff;border:1px solid var(--line);border-radius:12px}
+  .milestone .trinity-badge img{display:block;width:auto;height:32px;max-width:min(148px,100%);min-height:0;object-fit:contain}
 
   /* ticker */
   .ticker-wrap{width:100%;max-width:100vw;background:var(--indigo);color:var(--cream);overflow:hidden;padding:12px 0;position:relative}
@@ -210,7 +218,8 @@
     .eyebrow{display:none}
     .left-col h1{font-size:clamp(24px,7vw,32px);margin:0 0 8px}
     .left-col .lead{display:block;font-size:15.5px;line-height:1.45;margin:0 0 12px;max-width:none}
-    .watch-story{margin:0 0 12px}
+    .hero-actions{margin:0 0 12px}
+    .share-wa{padding:8px 12px;font-size:13px}
     .live{padding:12px 14px;border-radius:16px}
     .live-head{margin-bottom:4px}
     .count{font-size:32px}
@@ -223,7 +232,8 @@
     .tabs{margin:0 0 12px}
     .tab{font-size:14.5px;padding:10px 8px;min-height:44px}
     .amt-label{font-size:13px;margin:0 0 6px}
-    .amt-pills{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 10px}
+    .amt-pills{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 8px}
+    .impact-line{margin:0 0 10px;padding:8px 10px;font-size:12.5px}
     .amt-pill{padding:10px 2px;font-size:13px;border-radius:10px;min-height:44px}
     .amt-pill small{font-size:12px}
     .custom-amt{margin:0 0 10px}
@@ -243,6 +253,7 @@
     .milestone-copy{padding:14px}
     .milestone h2{font-size:22px;margin:8px 0}
     .milestone p{font-size:14px}
+    .milestone .trinity-badge img{width:auto;height:28px;max-width:min(132px,100%);min-height:0;aspect-ratio:auto;object-fit:contain}
   }
   @media (max-width:767px){
     .bg-wall video{display:none}
@@ -275,7 +286,13 @@
     <div class="left-col">
       <h1>Music for <em>every child.</em></h1>
       <p class="lead">Every ₹1,000+ contribution funds free music lessons, instruments, and Trinity College London exams for every child.</p>
-      <button type="button" class="watch-story" id="watchStoryBtn"><span aria-hidden="true">▶</span> Watch our story</button>
+      <div class="hero-actions">
+        <button type="button" class="watch-story" id="watchStoryBtn"><span aria-hidden="true">▶</span> Watch our story</button>
+        <a class="share-wa" id="pageWaShare" href="https://wa.me/?text=Help%20bring%20music%20to%20every%20child.%20Support%20Music%20for%20Every%20Child%3A%20https%3A%2F%2Fchristfocusmission.org%2Fgive" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm5.83 14.06c-.24.68-1.19 1.25-1.94 1.4-.52.11-1.2.19-3.48-.75-2.92-1.21-4.8-4.17-4.94-4.36-.14-.19-1.18-1.57-1.18-3 0-1.43.75-2.13 1.02-2.42.27-.29.58-.36.78-.36l.55.01c.18.01.42-.07.65.5.24.58.82 2 .89 2.14.07.14.12.31.02.5-.1.19-.15.31-.3.48-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.76 1.25 1.63 2.02 1.12 1 2.06 1.31 2.36 1.46.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.38-.24.63-.14.26.1 1.65.78 1.93.92.29.14.48.21.55.33.07.12.07.68-.17 1.36z"/></svg>
+          Share on WhatsApp
+        </a>
+      </div>
 
       <aside class="live" aria-live="polite">
         <div class="live-head">
@@ -314,6 +331,7 @@
         <button type="button" class="amt-pill" data-amount="5000" data-once="10000" data-monthly="5000" aria-pressed="true"><span class="pill-val">₹10,000</span><small class="pill-freq" hidden>/month</small></button>
         <button type="button" class="amt-pill" data-amount="10000" data-once="25000" data-monthly="10000" aria-pressed="false"><span class="pill-val">₹25,000</span><small class="pill-freq" hidden>/month</small></button>
       </div>
+      <p class="impact-line" id="impactLine" aria-live="polite">₹5,000 a month helps fund music lessons, instruments, and Trinity exam prep for underprivileged children.</p>
 
       <!-- Optional custom amount (Give once only, collapsed by default) -->
       <button type="button" class="custom-toggle" id="customToggle">Or enter a custom amount</button>
@@ -365,6 +383,9 @@
         <span>Yamaha PSR-E483</span>
         <span>Trinity Merit</span>
         <span>Centre 73289</span>
+      </div>
+      <div class="trinity-badge">
+        <img src="/kingdavid/assets/trinity.png" alt="Trinity College London Registered Exam Centre 73289" width="148" height="32">
       </div>
     </div>
   </article>
@@ -609,11 +630,27 @@ function loop() {
     return selectedAmt;
   };
 
+  const impactCopy = (amt, monthly) => {
+    const n = Number.isFinite(amt) && amt > 0 ? amt : 5000;
+    const gift = "₹" + fmt(n) + (monthly ? " a month" : "");
+    if (n >= 25000) return `${gift} helps sustain music lessons, instruments, and Trinity exam prep for underprivileged children.`;
+    if (n >= 10000) return `${gift} helps more children receive music lessons, instruments, and Trinity exam prep.`;
+    if (n >= 5000) return `${gift} helps fund music lessons, instruments, and Trinity exam prep for underprivileged children.`;
+    if (n >= 2000) return `${gift} supports music lessons and Trinity exam prep for underprivileged children.`;
+    return `${gift} helps keep free music lessons going for underprivileged children.`;
+  };
+
+  const updateImpact = () => {
+    const line = $("impactLine");
+    if (line) line.textContent = impactCopy(activeAmount(), isMonthly);
+  };
+
   const resetCta = () => {
     ctaBtn.disabled = false;
     const amt = activeAmount();
     const labelAmt = Number.isFinite(amt) && amt > 0 ? "₹" + fmt(amt) : "₹5,000";
     ctaBtn.textContent = isMonthly ? `Subscribe ${labelAmt} / month →` : `Contribute ${labelAmt} →`;
+    updateImpact();
   };
 
   const syncPills = () => {
@@ -745,6 +782,13 @@ function loop() {
       resetCta();
     }
   });
+})();
+
+(function () {
+  const share = $("pageWaShare");
+  if (!share) return;
+  const msg = "Help bring music to every child. Support Music for Every Child: https://christfocusmission.org/give";
+  share.href = "https://wa.me/?text=" + encodeURIComponent(msg);
 })();
 
 startPolling();
