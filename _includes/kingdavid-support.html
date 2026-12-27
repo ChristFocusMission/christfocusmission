@@ -49,8 +49,12 @@
   .nav-home:hover{border-color:var(--gold);color:var(--indigo)}
 
   /* main above-the-fold layout */
-  .main-grid{display:grid;grid-template-columns:1fr 1.05fr;gap:34px;align-items:start;padding:4px 0 24px}
+  .main-grid{display:grid;grid-template-columns:1fr 1.05fr;gap:34px;align-items:stretch;padding:4px 0 24px}
   .main-grid > *{min-width:0}
+  .left-col{display:flex;flex-direction:column;align-items:flex-start;min-height:100%}
+  .left-col h1,.left-col .lead,.left-col .live{align-self:stretch;width:100%}
+  .left-col .live{margin-top:auto}
+  .watch-story{align-self:flex-start;width:auto}
 
   .eyebrow{display:inline-flex;align-items:center;gap:6px;background:var(--gold-soft);color:var(--ink);font-weight:800;font-size:12px;letter-spacing:.07em;text-transform:uppercase;padding:6px 12px;border-radius:999px}
   h1{font-size:clamp(26px,3.6vw,44px);font-weight:700;margin:14px 0 12px;letter-spacing:-.02em;color:#fff;text-shadow:0 3px 16px rgba(0,0,0,.45)}
@@ -199,7 +203,10 @@
     .brand-mark img{width:26px;height:26px}
     .brand small{display:none}
     .nav-home{padding:8px 12px;font-size:13px;min-height:44px;display:inline-flex;align-items:center}
-    .main-grid{grid-template-columns:minmax(0,1fr);gap:12px;padding:0 0 12px}
+    .main-grid{grid-template-columns:minmax(0,1fr);gap:12px;padding:0 0 12px;align-items:start}
+    .left-col{display:block;min-height:0}
+    .left-col h1,.left-col .lead,.left-col .live{width:auto}
+    .left-col .live{margin-top:0}
     .eyebrow{display:none}
     .left-col h1{font-size:clamp(24px,7vw,32px);margin:0 0 8px}
     .left-col .lead{display:block;font-size:15.5px;line-height:1.45;margin:0 0 12px;max-width:none}
