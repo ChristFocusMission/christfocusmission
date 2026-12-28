@@ -183,8 +183,8 @@ body { font-family: var(--font-body); background: var(--c-darker); color: var(--
 }
 .cfm-mobile-menu { position: fixed; top: 0; right: -100%; width: 80%; max-width: 320px; height: 100vh; background: var(--c-dark); z-index: 1001; padding: 80px 32px 32px; transition: right 0.4s ease; border-left: 1px solid rgba(74,75,140,0.15); }
 .cfm-mobile-menu.open { right: 0; }
-.cfm-mobile-menu a { display: block; color: var(--c-light); text-decoration: none; font-size: 1.1rem; font-weight: 500; padding: 16px 0; border-bottom: 1px solid rgba(74,75,140,0.1); cursor: pointer; }
-.cfm-mobile-menu .cfm-btn-primary { margin-top: 24px; width: 100%; justify-content: center; }
+.cfm-mobile-menu a:not(.cfm-btn) { display: block; color: var(--c-light); text-decoration: none; font-size: 1.1rem; font-weight: 500; padding: 16px 0; border-bottom: 1px solid rgba(74,75,140,0.1); cursor: pointer; }
+.cfm-mobile-menu a.cfm-btn.cfm-btn-primary { display: flex; align-items: center; justify-content: center; margin-top: 24px; width: 100%; padding: 14px 32px; font-size: 0.95rem; font-weight: 600; text-align: center; border-bottom: none; box-sizing: border-box; }
 .cfm-mobile-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 1000; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
 .cfm-mobile-overlay.open { opacity: 1; pointer-events: all; }
 .cfm-mobile-close { position: absolute; top: 20px; right: 24px; font-size: 1.5rem; color: var(--c-light); cursor: pointer; }
