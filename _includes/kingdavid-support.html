@@ -348,7 +348,7 @@
       <div class="sub-fields">
         <div class="sub-row">
           <input type="text" id="donorName" class="sub-input" size="1" placeholder="Your Name *" autocomplete="name" required>
-          <input type="tel" id="donorPhone" class="sub-input" size="1" placeholder="Mobile (10 digits) *" autocomplete="tel" inputmode="numeric" maxlength="14" required>
+          <input type="tel" id="donorPhone" class="sub-input" size="1" placeholder="Mobile (10 digits) *" autocomplete="tel" inputmode="numeric" maxlength="20" required>
         </div>
       </div>
 
@@ -454,6 +454,17 @@ const FILM_SRC = "/kingdavid/assets/film.mp4";
 
 const $ = (id) => document.getElementById(id);
 const fmt = (n) => Math.round(n).toLocaleString("en-IN");
+
+function normalizeIndianMobile(raw) {
+  let digits = String(raw || "").replace(/\D/g, "");
+  if (digits.length === 12 && digits.startsWith("91")) digits = digits.slice(2);
+  else if (digits.length === 11 && digits.startsWith("0")) digits = digits.slice(1);
+  return digits;
+}
+
+function isValidIndianMobile(phone) {
+  return /^[6-9]\d{9}$/.test(phone);
+}
 
 let shown = { supporters: 0, subscribers: 0, amount_inr: 0 };
 let firstLoad = true;
@@ -731,9 +742,9 @@ function loop() {
       return;
     }
     const name = ($("donorName").value || "").trim();
-    const phone = ($("donorPhone").value || "").replace(/\D/g, "").slice(-10);
+    const phone = normalizeIndianMobile($("donorPhone").value);
     if (!name) { errBox.textContent = "Please enter your name."; $("donorName").focus(); return; }
-    if (phone.length < 10) { errBox.textContent = "Please enter a valid 10-digit mobile number."; $("donorPhone").focus(); return; }
+    if (!isValidIndianMobile(phone)) { errBox.textContent = "Please enter a valid 10-digit mobile number."; $("donorPhone").focus(); return; }
 
     errBox.textContent = "";
     ctaBtn.disabled = true;
@@ -769,9 +780,28 @@ function loop() {
           frequency: isMonthly ? "monthly" : "one-time",
         },
         theme: { color: "#141B34" },
-        handler: () => {
+        handler: (response) => {
           resetCta();
           thankYou();
+          (async () => {
+            try {
+              await fetch(API_BASE + "/api/verify", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  razorpay_payment_id: response.razorpay_payment_id,
+                  razorpay_order_id: response.razorpay_order_id,
+                  razorpay_subscription_id: response.razorpay_subscription_id,
+                  razorpay_signature: response.razorpay_signature,
+                  name,
+                  phone,
+                  amount_inr: amt,
+                  frequency: isMonthly ? "monthly" : "one-time",
+                }),
+              });
+            } catch (_) {}
+            poll();
+          })();
           setTimeout(poll, 3000);
           setTimeout(poll, 8000);
         },
