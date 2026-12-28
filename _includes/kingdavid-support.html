@@ -100,7 +100,8 @@
   /* monthly amount pills */
   .amt-label{display:block;font-weight:800;font-size:13.5px;color:var(--ink-2);margin:0 0 8px}
   .amt-pills{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 10px}
-  .impact-line{margin:0 0 14px;padding:9px 12px;border-radius:var(--r-sm);background:var(--gold-soft);color:var(--ink);font-size:13px;font-weight:700;line-height:1.4}
+  .impact-line{margin:0 0 6px;padding:9px 12px;border-radius:var(--r-sm);background:var(--gold-soft);color:var(--ink);font-size:13px;font-weight:700;line-height:1.4}
+  .impact-note{margin:0 0 14px;font-size:12px;color:var(--muted);line-height:1.4;font-weight:600}
   .amt-pill{min-width:0;border:2px solid var(--line);background:var(--cream);border-radius:var(--r-sm);padding:11px 4px;font:800 15px "Nunito",sans-serif;color:var(--ink);cursor:pointer;transition:all .15s;text-align:center}
   .amt-pill:hover{border-color:var(--gold)}
   .amt-pill[aria-pressed="true"]{border-color:var(--gold);background:var(--gold-soft);color:var(--indigo);box-shadow:0 4px 12px -6px rgba(217,164,65,.55)}
@@ -234,7 +235,8 @@
     .tab{font-size:14.5px;padding:10px 8px;min-height:44px}
     .amt-label{font-size:13px;margin:0 0 6px}
     .amt-pills{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 8px}
-    .impact-line{margin:0 0 10px;padding:8px 10px;font-size:12.5px}
+    .impact-line{margin:0 0 5px;padding:8px 10px;font-size:12.5px}
+    .impact-note{margin:0 0 10px;font-size:11.5px}
     .amt-pill{padding:10px 2px;font-size:13px;border-radius:10px;min-height:44px}
     .amt-pill small{font-size:12px}
     .custom-amt{margin:0 0 10px}
@@ -334,7 +336,8 @@
         <button type="button" class="amt-pill" data-amount="5000" data-once="10000" data-monthly="5000" aria-pressed="true"><span class="pill-val">₹10,000</span><small class="pill-freq" hidden>/month</small></button>
         <button type="button" class="amt-pill" data-amount="10000" data-once="25000" data-monthly="10000" aria-pressed="false"><span class="pill-val">₹25,000</span><small class="pill-freq" hidden>/month</small></button>
       </div>
-      <p class="impact-line" id="impactLine" aria-live="polite">₹5,000 a month helps fund music lessons, instruments, and Trinity exam prep for underprivileged children.</p>
+      <p class="impact-line" id="impactLine" aria-live="polite">₹5,000 a month helps fund Trinity exams and builds toward gifting a keyboard or other instrument.</p>
+      <p class="impact-note">Contributions support King David, related expenses, and Christ Focus Mission's wider non-profit initiatives.</p>
 
       <!-- Optional custom amount (Give once only, collapsed by default) -->
       <button type="button" class="custom-toggle" id="customToggle">Or enter a custom amount</button>
@@ -637,11 +640,16 @@ function loop() {
   const impactCopy = (amt, monthly) => {
     const n = Number.isFinite(amt) && amt > 0 ? amt : 5000;
     const gift = "₹" + fmt(n) + (monthly ? " a month" : "");
-    if (n >= 25000) return `${gift} helps sustain music lessons, instruments, and Trinity exam prep for underprivileged children.`;
-    if (n >= 10000) return `${gift} helps more children receive music lessons, instruments, and Trinity exam prep.`;
-    if (n >= 5000) return `${gift} helps fund music lessons, instruments, and Trinity exam prep for underprivileged children.`;
-    if (n >= 2000) return `${gift} supports music lessons and Trinity exam prep for underprivileged children.`;
-    return `${gift} helps keep free music lessons going for underprivileged children.`;
+    if (monthly) {
+      if (n >= 10000) return `${gift} helps cover higher-grade Trinity exams, keyboards and other instruments, and CFM trust initiatives.`;
+      if (n >= 5000) return `${gift} helps fund Trinity exams and builds toward gifting a keyboard or other instrument.`;
+      if (n >= 2000) return `${gift} supports ongoing lessons and helps fund a beginner Trinity exam over a few months.`;
+      return `${gift} helps keep weekly music lessons going and builds toward a child's Trinity exam.`;
+    }
+    if (n >= 25000) return `${gift} helps fund a higher-grade Trinity exam or a keyboard or other instrument.`;
+    if (n >= 10000) return `${gift} helps fund an entry-level Trinity exam or go toward a higher-grade exam.`;
+    if (n >= 5000) return `${gift} helps cover a major part of an entry-level Trinity exam and practice materials.`;
+    return `${gift} contributes toward weekly lessons and a child's upcoming Trinity exam.`;
   };
 
   const updateImpact = () => {
