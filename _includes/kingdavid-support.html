@@ -100,7 +100,8 @@
   /* monthly amount pills */
   .amt-label{display:block;font-weight:800;font-size:13.5px;color:var(--ink-2);margin:0 0 8px}
   .amt-pills{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 10px}
-  .impact-line{margin:0 0 14px;padding:9px 12px;border-radius:var(--r-sm);background:var(--gold-soft);color:var(--ink);font-size:13px;font-weight:700;line-height:1.4}
+  .impact-line{margin:0 0 6px;padding:9px 12px;border-radius:var(--r-sm);background:var(--gold-soft);color:var(--ink);font-size:13px;font-weight:700;line-height:1.4}
+  .impact-note{margin:0 0 14px;font-size:12px;color:var(--muted);line-height:1.4;font-weight:600}
   .amt-pill{min-width:0;border:2px solid var(--line);background:var(--cream);border-radius:var(--r-sm);padding:11px 4px;font:800 15px "Nunito",sans-serif;color:var(--ink);cursor:pointer;transition:all .15s;text-align:center}
   .amt-pill:hover{border-color:var(--gold)}
   .amt-pill[aria-pressed="true"]{border-color:var(--gold);background:var(--gold-soft);color:var(--indigo);box-shadow:0 4px 12px -6px rgba(217,164,65,.55)}
@@ -234,7 +235,8 @@
     .tab{font-size:14.5px;padding:10px 8px;min-height:44px}
     .amt-label{font-size:13px;margin:0 0 6px}
     .amt-pills{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 8px}
-    .impact-line{margin:0 0 10px;padding:8px 10px;font-size:12.5px}
+    .impact-line{margin:0 0 5px;padding:8px 10px;font-size:12.5px}
+    .impact-note{margin:0 0 10px;font-size:11.5px}
     .amt-pill{padding:10px 2px;font-size:13px;border-radius:10px;min-height:44px}
     .amt-pill small{font-size:12px}
     .custom-amt{margin:0 0 10px}
@@ -291,7 +293,7 @@
       <p class="lead">Every ₹1,000+ contribution funds free music lessons, instruments, and Trinity College London exams for every child.</p>
       <div class="hero-actions">
         <button type="button" class="watch-story" id="watchStoryBtn"><span aria-hidden="true">▶</span> Watch our story</button>
-        <a class="share-wa" id="pageWaShare" href="https://wa.me/?text=Help%20bring%20music%20to%20every%20child.%20Support%20Music%20for%20Every%20Child%3A%20https%3A%2F%2Fchristfocusmission.org%2Fgive" target="_blank" rel="noopener">
+        <a class="share-wa" id="pageWaShare" href="https://wa.me/?text=Hey!%20Christ%20Focus%20Mission%20is%20working%20to%20reach%201%20lakh%20supporters%20for%20the%20King%20David%20campaign%2C%20helping%20underprivileged%20children%20learn%20music.%20If%20you%20can%2C%20please%20join%20as%20a%20monthly%20supporter%20(or%20give%20once)%20and%20share%20this%20with%20a%20few%20friends%20%F0%9F%99%82%0A%0Ahttps%3A%2F%2Fchristfocusmission.org%2Fgive" target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm5.83 14.06c-.24.68-1.19 1.25-1.94 1.4-.52.11-1.2.19-3.48-.75-2.92-1.21-4.8-4.17-4.94-4.36-.14-.19-1.18-1.57-1.18-3 0-1.43.75-2.13 1.02-2.42.27-.29.58-.36.78-.36l.55.01c.18.01.42-.07.65.5.24.58.82 2 .89 2.14.07.14.12.31.02.5-.1.19-.15.31-.3.48-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.76 1.25 1.63 2.02 1.12 1 2.06 1.31 2.36 1.46.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.38-.24.63-.14.26.1 1.65.78 1.93.92.29.14.48.21.55.33.07.12.07.68-.17 1.36z"/></svg>
           Share on WhatsApp
         </a>
@@ -334,7 +336,8 @@
         <button type="button" class="amt-pill" data-amount="5000" data-once="10000" data-monthly="5000" aria-pressed="true"><span class="pill-val">₹10,000</span><small class="pill-freq" hidden>/month</small></button>
         <button type="button" class="amt-pill" data-amount="10000" data-once="25000" data-monthly="10000" aria-pressed="false"><span class="pill-val">₹25,000</span><small class="pill-freq" hidden>/month</small></button>
       </div>
-      <p class="impact-line" id="impactLine" aria-live="polite">₹5,000 a month helps fund music lessons, instruments, and Trinity exam prep for underprivileged children.</p>
+      <p class="impact-line" id="impactLine" aria-live="polite">₹5,000 a month helps fund Trinity exams and builds toward gifting a keyboard or other instrument.</p>
+      <p class="impact-note">Contributions support King David, related expenses, and Christ Focus Mission's wider non-profit initiatives.</p>
 
       <!-- Optional custom amount (Give once only, collapsed by default) -->
       <button type="button" class="custom-toggle" id="customToggle">Or enter a custom amount</button>
@@ -637,11 +640,16 @@ function loop() {
   const impactCopy = (amt, monthly) => {
     const n = Number.isFinite(amt) && amt > 0 ? amt : 5000;
     const gift = "₹" + fmt(n) + (monthly ? " a month" : "");
-    if (n >= 25000) return `${gift} helps sustain music lessons, instruments, and Trinity exam prep for underprivileged children.`;
-    if (n >= 10000) return `${gift} helps more children receive music lessons, instruments, and Trinity exam prep.`;
-    if (n >= 5000) return `${gift} helps fund music lessons, instruments, and Trinity exam prep for underprivileged children.`;
-    if (n >= 2000) return `${gift} supports music lessons and Trinity exam prep for underprivileged children.`;
-    return `${gift} helps keep free music lessons going for underprivileged children.`;
+    if (monthly) {
+      if (n >= 10000) return `${gift} helps cover higher-grade Trinity exams, keyboards and other instruments, and CFM trust initiatives.`;
+      if (n >= 5000) return `${gift} helps fund Trinity exams and builds toward gifting a keyboard or other instrument.`;
+      if (n >= 2000) return `${gift} supports ongoing lessons and helps fund a beginner Trinity exam over a few months.`;
+      return `${gift} helps keep weekly music lessons going and builds toward a child's Trinity exam.`;
+    }
+    if (n >= 25000) return `${gift} helps fund a higher-grade Trinity exam or a keyboard or other instrument.`;
+    if (n >= 10000) return `${gift} helps fund an entry-level Trinity exam or go toward a higher-grade exam.`;
+    if (n >= 5000) return `${gift} helps cover a major part of an entry-level Trinity exam and practice materials.`;
+    return `${gift} contributes toward weekly lessons and a child's upcoming Trinity exam.`;
   };
 
   const updateImpact = () => {
@@ -791,7 +799,7 @@ function loop() {
 (function () {
   const share = $("pageWaShare");
   if (!share) return;
-  const msg = "Help bring music to every child. Support Music for Every Child: https://christfocusmission.org/give";
+  const msg = "Hey! Christ Focus Mission is working to reach 1 lakh supporters for the King David campaign, helping underprivileged children learn music. If you can, please join as a monthly supporter (or give once) and share this with a few friends 🙂\n\nhttps://christfocusmission.org/give";
   share.href = "https://wa.me/?text=" + encodeURIComponent(msg);
 })();
 
