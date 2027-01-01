@@ -202,24 +202,14 @@ class FirebaseService {
           .onSnapshot(
             (snapshot) => {
               const leads = [];
-              const mockLeadsToDelete = [];
               snapshot.forEach((doc) => {
                 const data = doc.data();
                 // Ensure doc.id is always the canonical identifier
                 const leadObj = { ...data, id: doc.id };
-                if (this.isSampleLead(leadObj)) {
-                  mockLeadsToDelete.push(doc.id);
-                } else {
+                if (!this.isSampleLead(leadObj)) {
                   leads.push(leadObj);
                 }
               });
-              if (mockLeadsToDelete.length > 0 && this.db) {
-                const batch = this.db.batch();
-                mockLeadsToDelete.forEach(id => {
-                  batch.delete(this.db.collection(this.leadsCollection).doc(id));
-                });
-                batch.commit().catch(() => {});
-              }
               // In-memory sort by creation or update timestamp descending
               leads.sort((a, b) => {
                 const timeA = a.createdAt || a.updatedAt || '';
@@ -327,19 +317,9 @@ class FirebaseService {
           .onSnapshot(
             (snapshot) => {
               const users = [];
-              const mockUsersToDelete = [];
               snapshot.forEach((doc) => {
-                if (doc.id === 'user-2' || doc.id === 'user-3' || doc.id === 'user-4') {
-                  mockUsersToDelete.push(doc.id);
-                } else {
-                  users.push({ ...doc.data(), id: doc.id });
-                }
+                users.push({ ...doc.data(), id: doc.id });
               });
-              if (mockUsersToDelete.length > 0 && this.db) {
-                mockUsersToDelete.forEach(id => {
-                  this.db.collection(this.usersCollection).doc(id).delete().catch(() => {});
-                });
-              }
               if (users.length === 0) {
                 this.seedInitialRemoteUsers().then(() => {
                   this.notifyUserSubscribers(this.getLocalUsers(), 'live-seeded');
@@ -460,18 +440,9 @@ class FirebaseService {
             if (idx === -1) {
               normalized.push(initUser);
               updated = true;
-            } else {
-              // Keep an administrator-set hash. Only restore the seed password when no credential exists.
-              const stored = normalized[idx];
-              const hasHash = stored.passwordHash && stored.passwordSalt;
-              if (!hasHash && !stored.password && initUser.password) {
-                normalized[idx].password = initUser.password;
-                updated = true;
-              }
-              if (!normalized[idx].aliases || normalized[idx].aliases.length === 0) {
-                normalized[idx].aliases = initUser.aliases;
-                updated = true;
-              }
+            } else if (!normalized[idx].aliases || normalized[idx].aliases.length === 0) {
+              normalized[idx].aliases = initUser.aliases;
+              updated = true;
             }
           });
 
@@ -789,6 +760,7 @@ class FirebaseService {
       updatedAt: new Date().toISOString(),
       active: true
     };
+    delete payload.password;
 
     if (this.isLive && this.db) {
       const docRef = await this.db.collection(this.usersCollection).add(payload);
@@ -814,6 +786,10 @@ class FirebaseService {
       ...updates,
       updatedAt: new Date().toISOString()
     };
+    // Never persist a new plaintext password. Allow FieldValue.delete() / empty to clear a legacy field.
+    if (typeof payload.password === 'string' && payload.password !== '') {
+      delete payload.password;
+    }
 
     const localPayload = { ...payload };
     if (typeof localPayload.password !== 'string' || localPayload.password === '') {

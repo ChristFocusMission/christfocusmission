@@ -39,7 +39,7 @@
   }
 
   function hasCredential(user) {
-    return hasHash(user) || !!(user && user.password);
+    return hasHash(user);
   }
 
   function stripPlaintext(user) {
@@ -77,17 +77,12 @@
     if (!user) return false;
     var secret = String(password || '');
     var trimmed = secret.trim();
-    if (hasHash(user)) {
-      var hashed = await sha256Hex(user.passwordSalt + ':' + secret);
-      if (hashed === user.passwordHash) return true;
-      if (trimmed !== secret) {
-        var hashedTrimmed = await sha256Hex(user.passwordSalt + ':' + trimmed);
-        if (hashedTrimmed === user.passwordHash) return true;
-      }
-      return false;
-    }
-    if (user.password) {
-      return user.password === secret || user.password === trimmed;
+    if (!hasHash(user)) return false;
+    var hashed = await sha256Hex(user.passwordSalt + ':' + secret);
+    if (hashed === user.passwordHash) return true;
+    if (trimmed !== secret) {
+      var hashedTrimmed = await sha256Hex(user.passwordSalt + ':' + trimmed);
+      if (hashedTrimmed === user.passwordHash) return true;
     }
     return false;
   }

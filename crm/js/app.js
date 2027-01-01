@@ -58,6 +58,7 @@ class CFMApp {
     this.userRole = localStorage.getItem('cfm_user_role') || 'crm';
     this.selectedRoleOption = this.userRole;
     this.currentUser = null;
+    this.accountRole = 'crm';
     this.adminSubTab = 'users'; // 'users' | 'firebase' | 'security'
     this.lineageViewMode = 'tree'; // 'tree' | 'table'
     this.lineageStageFilter = 'all';
@@ -104,17 +105,14 @@ class CFMApp {
       console.warn("Storage init cleanup error:", e);
     }
 
-    this.checkAuthStatus();
+    const authed = this.checkAuthStatus();
     this.bindGlobalEvents();
     this.renderHeaderStatus();
     this.populateCampaignFilters();
     this.populateAssignedUserDropdowns();
     if (typeof CFMAuth !== 'undefined') {
       try {
-        const migrated = await CFMAuth.migrateUsers(cfmFirebase.getLocalUsers(), {
-          'user-1': 'cfmAdmin2026!',
-          'user-nelson': 'nels@2026'
-        });
+        const migrated = await CFMAuth.migrateUsers(cfmFirebase.getLocalUsers());
         cfmFirebase.saveLocalUsers(migrated, false);
         this.users = migrated;
       } catch (migrateErr) {
@@ -127,8 +125,17 @@ class CFMApp {
     this.updateFirebaseBadge(initRes);
 
     // Subscribe to users
-    cfmFirebase.subscribeToUsers((users, mode) => {
-      this.users = users;
+    cfmFirebase.subscribeToUsers(async (users, mode) => {
+      let nextUsers = users;
+      if (typeof CFMAuth !== 'undefined') {
+        try {
+          nextUsers = await CFMAuth.migrateUsers(users);
+          cfmFirebase.saveLocalUsers(nextUsers, false);
+        } catch (migrateErr) {
+          console.warn('Could not migrate subscribed CRM passwords to salted hashes:', migrateErr);
+        }
+      }
+      this.users = nextUsers;
       this.populateAssignedUserDropdowns();
       if (this.activeView === 'users' || this.activeView === 'admin') {
         this.renderAdminView();
@@ -161,35 +168,42 @@ class CFMApp {
       }
     });
 
-    // Support URL parameters for direct view/modal navigation
+    // URL view params may choose a view only after a normal login
+    if (authed) {
+      this.applyUrlNavigation();
+    }
+  }
+
+  applyUrlNavigation() {
+    if (!this.currentUser) return;
     try {
       const urlParams = new URLSearchParams(window.location.search);
       const viewParam = urlParams.get('view');
       const leadIdParam = urlParams.get('leadId') || 'lead-bethel';
-      if (viewParam) {
-        setTimeout(() => {
-          if (viewParam === 'lead-modal') {
-            this.openLeadModal(leadIdParam);
-          } else if (viewParam === 'lead-modal-bottom') {
-            this.openLeadModal(leadIdParam);
-            setTimeout(() => {
-              const scrollEl = document.querySelector('#modal-lead-form > div') || document.querySelector('#modal-lead-form .overflow-y-auto') || document.getElementById('modal-lead-form');
-              if (scrollEl) scrollEl.scrollTop = 9999;
-              const refCard = document.getElementById('modal-lead-supporter-type');
-              if (refCard) refCard.scrollIntoView({ behavior: 'instant', block: 'center' });
-            }, 120);
-          } else if (viewParam === 'lead-details') {
-            this.openLeadDetails(leadIdParam);
-          } else if (viewParam === 'new-modal') {
-            this.openLeadModal();
-          } else if (viewParam === 'network-table') {
-            this.lineageViewMode = 'table';
-            this.switchView('network');
-          } else {
-            this.switchView(viewParam);
-          }
-        }, 150);
-      }
+      if (!viewParam) return;
+      setTimeout(() => {
+        if (!this.currentUser) return;
+        if (viewParam === 'lead-modal') {
+          this.openLeadModal(leadIdParam);
+        } else if (viewParam === 'lead-modal-bottom') {
+          this.openLeadModal(leadIdParam);
+          setTimeout(() => {
+            const scrollEl = document.querySelector('#modal-lead-form > div') || document.querySelector('#modal-lead-form .overflow-y-auto') || document.getElementById('modal-lead-form');
+            if (scrollEl) scrollEl.scrollTop = 9999;
+            const refCard = document.getElementById('modal-lead-supporter-type');
+            if (refCard) refCard.scrollIntoView({ behavior: 'instant', block: 'center' });
+          }, 120);
+        } else if (viewParam === 'lead-details') {
+          this.openLeadDetails(leadIdParam);
+        } else if (viewParam === 'new-modal') {
+          this.openLeadModal();
+        } else if (viewParam === 'network-table') {
+          this.lineageViewMode = 'table';
+          this.switchView('network');
+        } else {
+          this.switchView(viewParam);
+        }
+      }, 150);
     } catch (e) {}
   }
 
@@ -3373,9 +3387,9 @@ class CFMApp {
           <!-- PIN section -->
           <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
             <label class="block font-semibold text-slate-700 text-xs">
-              <i class="fas fa-lock text-amber-600 mr-1"></i> Admin Security PIN (Required to switch back to Admin)
+              <i class="fas fa-lock text-amber-600 mr-1"></i> Re-enter your password (Required to switch back to Admin)
             </label>
-            <input type="password" id="admin-pin-input" placeholder="Enter Security PIN" maxlength="8" class="w-full sm:w-64 p-2 rounded-lg border border-slate-300 font-mono text-center tracking-widest text-xs focus:ring-1 focus:ring-indigo-500 bg-white">
+            <input type="password" id="admin-pin-input" placeholder="Enter your account password" class="w-full sm:w-64 p-2 rounded-lg border border-slate-300 text-center text-xs focus:ring-1 focus:ring-indigo-500 bg-white">
           </div>
 
           <div class="pt-3 border-t border-slate-200 flex justify-end">
@@ -3404,8 +3418,16 @@ class CFMApp {
     const username = (rawUsername || email.split('@')[0] || 'user').replace(/[^a-zA-Z0-9._-]/g, '');
     const role = document.getElementById('tab-user-role').value;
     const pwdEl = document.getElementById('tab-user-password');
-    const password = (pwdEl ? pwdEl.value.trim() : '') || 'crmStaff2026!';
-    const hashed = (typeof CFMAuth !== 'undefined') ? await CFMAuth.applyPassword({}, password) : { password };
+    const password = pwdEl ? pwdEl.value.trim() : '';
+    if (!password) {
+      alert("A password is required to create a user.");
+      return;
+    }
+    if (typeof CFMAuth === 'undefined') {
+      alert("Secure password hashing is unavailable. User was not saved.");
+      return;
+    }
+    const hashed = await CFMAuth.applyPassword({}, password);
     const phone = document.getElementById('tab-user-phone').value.trim();
     const title = document.getElementById('tab-user-title').value.trim();
     const department = document.getElementById('tab-user-dept').value.trim();
@@ -3498,9 +3520,11 @@ class CFMApp {
     if (!user) return;
 
     try {
-      const hashed = (typeof CFMAuth !== 'undefined')
-        ? await CFMAuth.applyPassword(user, newPwd)
-        : { password: newPwd };
+      if (typeof CFMAuth === 'undefined') {
+        alert("Secure password hashing is unavailable. Password was not saved.");
+        return;
+      }
+      const hashed = await CFMAuth.applyPassword(user, newPwd);
       const updates = {
         passwordHash: hashed.passwordHash,
         passwordSalt: hashed.passwordSalt,
@@ -4676,8 +4700,16 @@ class CFMApp {
     const username = (rawUsername || email.split('@')[0] || 'user').replace(/[^a-zA-Z0-9._-]/g, '');
     const role = document.getElementById('modal-user-role').value;
     const pwdEl = document.getElementById('modal-user-password');
-    const password = (pwdEl ? pwdEl.value.trim() : '') || 'crmStaff2026!';
-    const hashed = (typeof CFMAuth !== 'undefined') ? await CFMAuth.applyPassword({}, password) : { password };
+    const password = pwdEl ? pwdEl.value.trim() : '';
+    if (!password) {
+      alert("A password is required to create a user.");
+      return;
+    }
+    if (typeof CFMAuth === 'undefined') {
+      alert("Secure password hashing is unavailable. User was not saved.");
+      return;
+    }
+    const hashed = await CFMAuth.applyPassword({}, password);
     const title = document.getElementById('modal-user-title').value.trim();
     const department = document.getElementById('modal-user-department').value.trim();
 
@@ -4753,27 +4785,14 @@ class CFMApp {
       console.warn("Error reading auth session:", e);
     }
 
-    if (!sessionUser) {
-      try {
-        const urlParams = new URLSearchParams(window.location.search);
-        if (urlParams.has('view') || urlParams.get('auth') === 'admin' || urlParams.get('demo') === '1') {
-          sessionUser = {
-            id: "user-1",
-            name: "Pastor David",
-            username: "admin",
-            email: "admin@christfocusmission.org",
-            role: "admin",
-            title: "Ministry Director & Founder"
-          };
-          localStorage.setItem('cfm_auth_session', JSON.stringify(sessionUser));
-        }
-      } catch (e) {}
-    }
-
     const loginScreen = document.getElementById('login-screen');
-    if (sessionUser && (sessionUser.email || sessionUser.username)) {
+    const sessionHasHash = typeof CFMAuth !== 'undefined' && CFMAuth.hasHash(sessionUser);
+    if (sessionUser && (sessionUser.email || sessionUser.username) && sessionHasHash) {
       this.currentUser = sessionUser;
-      const role = sessionUser.role === 'admin' ? 'admin' : 'crm';
+      const directoryUser = this.getDirectoryUser();
+      const roleSource = (directoryUser && directoryUser.role) ? directoryUser.role : sessionUser.role;
+      const role = roleSource === 'admin' ? 'admin' : 'crm';
+      this.accountRole = role;
       this.applyUserRole(role, false);
       this.updateHeaderUserProfile();
       if (loginScreen) {
@@ -4781,7 +4800,14 @@ class CFMApp {
       }
       return true;
     } else {
+      if (sessionUser) {
+        try {
+          localStorage.removeItem('cfm_auth_session');
+          sessionStorage.removeItem('cfm_auth_session');
+        } catch (e) {}
+      }
       this.currentUser = null;
+      this.accountRole = 'crm';
       this.applyUserRole('crm', false);
       if (loginScreen) {
         loginScreen.classList.remove('hidden');
@@ -4822,16 +4848,24 @@ class CFMApp {
     }
 
     // Look up user in local/cached directory by username, email, or alias
-    const allUsers = cfmFirebase.getLocalUsers();
+    let allUsers = cfmFirebase.getLocalUsers();
+    if (typeof CFMAuth !== 'undefined') {
+      try {
+        allUsers = await CFMAuth.migrateUsers(allUsers);
+        cfmFirebase.saveLocalUsers(allUsers, false);
+      } catch (migrateErr) {
+        console.warn('Could not migrate CRM passwords before login:', migrateErr);
+      }
+    }
     let matchedUser = null;
     for (const u of allUsers) {
       const identityHit = (typeof CFMAuth !== 'undefined')
         ? CFMAuth.identityMatches(u, input)
         : (((u.username || '').toLowerCase().trim() === input) || ((u.email || '').toLowerCase().trim() === input) || (Array.isArray(u.aliases) && u.aliases.some(a => (a || '').toLowerCase().trim() === input)));
       if (!identityHit) continue;
-      const hashedMatch = (typeof CFMAuth !== 'undefined') ? await CFMAuth.verifyPassword(rawPassword, u) : (u.password === rawPassword || u.password === trimmedPassword);
-      const masterPin = rawPassword === '7777' || trimmedPassword === '7777';
-      if (hashedMatch || masterPin) {
+      if (typeof CFMAuth === 'undefined' || !CFMAuth.hasHash(u)) continue;
+      const hashedMatch = await CFMAuth.verifyPassword(rawPassword, u);
+      if (hashedMatch) {
         matchedUser = u;
         break;
       }
@@ -4842,6 +4876,7 @@ class CFMApp {
       
       this.currentUser = matchedUser;
       const userRole = matchedUser.role === 'admin' ? 'admin' : 'crm';
+      this.accountRole = userRole;
       matchedUser.role = userRole;
 
       const sessionUser = (typeof CFMAuth !== 'undefined') ? CFMAuth.stripPlaintext(matchedUser) : matchedUser;
@@ -4866,6 +4901,7 @@ class CFMApp {
           this.switchView('kanban');
         }
       }
+      this.applyUrlNavigation();
     } else {
       if (errorAlert) {
         errorMsg.textContent = "Invalid username/email or password. Please verify your credentials and try again.";
@@ -4914,6 +4950,7 @@ class CFMApp {
     }
 
     this.currentUser = null;
+    this.accountRole = 'crm';
     this.userRole = 'crm';
     localStorage.setItem('cfm_user_role', 'crm');
     document.body.classList.remove('role-admin');
@@ -5053,12 +5090,43 @@ class CFMApp {
     }
   }
 
-  applyRoleChange() {
+  getDirectoryUser() {
+    const session = this.currentUser;
+    if (!session) return null;
+    const pools = [];
+    if (Array.isArray(this.users)) pools.push(this.users);
+    try {
+      pools.push(cfmFirebase.getLocalUsers());
+    } catch (e) {}
+    for (const users of pools) {
+      const found = users.find(u =>
+        (session.id && u.id === session.id) ||
+        (session.email && u.email && u.email.toLowerCase() === String(session.email).toLowerCase()) ||
+        (session.username && u.username && u.username.toLowerCase() === String(session.username).toLowerCase())
+      );
+      if (found) return found;
+    }
+    return session;
+  }
+
+  async applyRoleChange() {
     if (this.selectedRoleOption === 'admin') {
+      if (this.accountRole !== 'admin') {
+        alert("Access Restricted: Only administrators can switch to Admin mode.");
+        return;
+      }
       const pinInput = document.getElementById('admin-pin-input');
-      const pin = pinInput ? pinInput.value.trim() : '';
-      if (this.userRole !== 'admin' && pin !== '7777') {
-        alert("Incorrect Admin Security PIN. Please enter the valid administrator PIN.");
+      const password = pinInput ? pinInput.value : '';
+      const directoryUser = this.getDirectoryUser();
+      const credentialUser = (directoryUser && typeof CFMAuth !== 'undefined' && CFMAuth.hasHash(directoryUser))
+        ? directoryUser
+        : this.currentUser;
+      const passwordOk = typeof CFMAuth !== 'undefined'
+        && credentialUser
+        && CFMAuth.hasHash(credentialUser)
+        && await CFMAuth.verifyPassword(password, credentialUser);
+      if (!passwordOk) {
+        alert("Incorrect password. Re-enter your own account password to switch to Admin mode.");
         return;
       }
       this.applyUserRole('admin');
