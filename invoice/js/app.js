@@ -14,6 +14,7 @@ class InvoiceApp {
     this.activeFilter = 'all';
     this.searchQuery = '';
     this.fontStyle = 'typed'; // 'typed' (Clean Elegant) or 'handwriting' (Authentic Pen-style)
+    this.receiptNumberManual = false;
   }
 
   async init() {
@@ -32,6 +33,7 @@ class InvoiceApp {
         this.receipts = receipts;
         this.renderStats();
         if (this.activeTab === 'history') this.renderReceiptsTable();
+        this.applySyncedReceiptNumber();
       });
 
       // Initial local load immediately
@@ -43,6 +45,7 @@ class InvoiceApp {
     this.renderStats();
     this.setDefaultFormValues();
     this.updatePreviewFromForm();
+    this.fitReceiptPreview();
     this.updateFirebaseBadge();
 
     // Initialize Firebase in background without blocking login or UI
@@ -93,6 +96,7 @@ class InvoiceApp {
     const roleEl = document.getElementById('user-display-role');
     if (nameEl) nameEl.textContent = this.currentUser ? this.currentUser.name : 'Administrator';
     if (roleEl) roleEl.textContent = this.currentUser && this.currentUser.role === 'admin' ? 'Administrator' : 'Staff Officer';
+    requestAnimationFrame(() => this.fitReceiptPreview());
   }
 
   async handleLogin(e) {
@@ -224,7 +228,10 @@ class InvoiceApp {
 
     if (tabName === 'donors') this.renderDonorsTable();
     if (tabName === 'history') this.renderReceiptsTable();
-    if (tabName === 'create') this.updatePreviewFromForm();
+    if (tabName === 'create') {
+      this.updatePreviewFromForm();
+      this.fitReceiptPreview();
+    }
   }
 
   updateFirebaseBadge() {
@@ -251,7 +258,7 @@ class InvoiceApp {
   setDefaultFormValues() {
     const dateInput = document.getElementById('receipt-date');
     if (dateInput && !dateInput.value) {
-      dateInput.value = new Date().toISOString().split('T')[0];
+      dateInput.value = this.localISODate();
     }
 
     const numInput = document.getElementById('receipt-number');
@@ -268,12 +275,22 @@ class InvoiceApp {
     }
   }
 
+  applySyncedReceiptNumber() {
+    if (this.currentReceipt || this.receiptNumberManual) return;
+    const numInput = document.getElementById('receipt-number');
+    if (!numInput || typeof cfmInvoiceFirebase === 'undefined') return;
+    const next = cfmInvoiceFirebase.getNextReceiptNumber();
+    if (next && numInput.value !== next) {
+      numInput.value = next;
+      this.updatePreviewFromForm();
+    }
+  }
+
   handleAmountChange(val) {
-    const num = parseInt(val, 10);
+    const num = this.parseAmount(val);
     const wordsInput = document.getElementById('receipt-amount-words');
     if (!isNaN(num) && num > 0) {
-      const words = this.numberToIndianWords(num) + ' Only';
-      if (wordsInput) wordsInput.value = words;
+      if (wordsInput) wordsInput.value = this.amountToIndianWords(num);
     } else {
       if (wordsInput) wordsInput.value = '';
     }
@@ -318,7 +335,7 @@ class InvoiceApp {
   // Update live receipt voucher from form fields
   updatePreviewFromForm() {
     const receiptNo = document.getElementById('receipt-number')?.value.trim() || 'IG001';
-    const dateVal = document.getElementById('receipt-date')?.value || new Date().toISOString().split('T')[0];
+    const dateVal = document.getElementById('receipt-date')?.value || this.localISODate();
     const donorName = document.getElementById('donor-name')?.value.trim() || '';
     const donorPan = document.getElementById('donor-pan')?.value.trim() || '';
     const address = document.getElementById('donor-address')?.value.trim() || '';
@@ -348,9 +365,9 @@ class InvoiceApp {
     if (previewAddress) previewAddress.textContent = address || '';
     if (previewWords) previewWords.textContent = wordsVal || '—';
     
-    const parsedAmount = parseInt(amountVal || '0', 10);
+    const parsedAmount = this.parseAmount(amountVal || '0');
     if (previewDigits) {
-      previewDigits.textContent = parsedAmount > 0 ? (parsedAmount.toLocaleString('en-IN') + '/-') : '—';
+      previewDigits.textContent = parsedAmount > 0 ? this.formatReceiptAmount(parsedAmount) : '—';
     }
 
     const checkSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="#1A1F52" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" class="w-2.5 h-2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>';
@@ -384,6 +401,29 @@ class InvoiceApp {
 
     // Apply font styling
     this.applyFontStyle();
+    this.fitReceiptPreview();
+  }
+
+  fitReceiptPreview() {
+    const area = document.getElementById('printable-receipt-area');
+    const sheet = document.getElementById('printable-receipt-card');
+    if (!area || !sheet) return;
+
+    sheet.style.transform = '';
+    sheet.classList.remove('is-scaled');
+    area.style.height = '';
+
+    const available = area.clientWidth;
+    const needed = Math.max(sheet.scrollWidth, 680);
+    if (available > 0 && available < needed) {
+      const scale = available / needed;
+      sheet.style.transform = `scale(${scale})`;
+      sheet.classList.add('is-scaled');
+      area.style.height = `${Math.ceil(sheet.offsetHeight * scale)}px`;
+      area.style.overflowX = 'hidden';
+    } else {
+      area.style.overflowX = '';
+    }
   }
 
   setFontStyle(style) {
@@ -427,7 +467,7 @@ class InvoiceApp {
   async handleSaveReceipt(printAfter = false) {
     const receiptNo = document.getElementById('receipt-number').value.trim();
     const donorName = document.getElementById('donor-name').value.trim();
-    const amount = parseInt(document.getElementById('receipt-amount').value, 10);
+    const amount = this.parseAmount(document.getElementById('receipt-amount').value);
     const date = document.getElementById('receipt-date').value;
 
     if (!receiptNo) {
@@ -471,7 +511,7 @@ class InvoiceApp {
       donorAddress: document.getElementById('donor-address').value.trim(),
       donorEmail: document.getElementById('donor-email').value.trim(),
       donorPhone: document.getElementById('donor-phone').value.trim(),
-      amount: amount,
+      amount: Math.round(amount * 100) / 100,
       amountWords: document.getElementById('receipt-amount-words').value.trim(),
       paymentMode: document.querySelector('input[name="payment_mode"]:checked')?.value || 'Cheque',
       paymentRefNo: document.getElementById('payment-ref-no')?.value.trim() || '',
@@ -518,7 +558,7 @@ class InvoiceApp {
     };
 
     setVal('receipt-number', nextNo);
-    setVal('receipt-date', new Date().toISOString().split('T')[0]);
+    setVal('receipt-date', this.localISODate());
     setVal('donor-name', '');
     setVal('donor-pan', '');
     setVal('donor-address', '');
@@ -533,6 +573,7 @@ class InvoiceApp {
     if (sel) sel.value = '';
     this.selectedDonor = null;
     this.currentReceipt = null;
+    this.receiptNumberManual = false;
 
     this.updatePreviewFromForm();
     this.showToast(`Prepared new receipt #${nextNo}`, 'info');
@@ -557,9 +598,6 @@ class InvoiceApp {
     }
     this.updatePreviewFromForm();
 
-    const voucherEl = document.querySelector('.receipt-inner-frame');
-    if (!voucherEl) return;
-
     const receiptNo = document.getElementById('receipt-number')?.value.trim() || (specificReceipt ? specificReceipt.receiptNo : 'receipt');
     const donorName = document.getElementById('donor-name')?.value.trim() || (specificReceipt ? specificReceipt.donorName : 'donor');
     const cleanDonor = (donorName || 'donor').replace(/[^a-zA-Z0-9]/g, '_');
@@ -567,42 +605,41 @@ class InvoiceApp {
 
     this.showToast(`Preparing PDF for Receipt #${receiptNo}...`, 'info');
 
-    // Create an offscreen export wrapper with fixed standard voucher dimensions (820px)
-    // Ensures clean, un-squished landscape export on ALL devices (mobile, tablet, desktop)
-    const exportWrapper = document.createElement('div');
-    exportWrapper.id = 'cfm-pdf-sandbox';
-    exportWrapper.style.position = 'fixed';
-    exportWrapper.style.left = '-9999px';
-    exportWrapper.style.top = '0';
-    exportWrapper.style.width = '820px';
-    exportWrapper.style.background = '#FFFFFF';
-    exportWrapper.style.padding = '12px';
-    exportWrapper.style.boxSizing = 'border-box';
-    exportWrapper.style.zIndex = '-9999';
+    const exportWrapper = this.createExportSandbox('cfm-pdf-sandbox', 12);
+    if (!exportWrapper) return;
 
-    const clonedVoucher = voucherEl.cloneNode(true);
-    clonedVoucher.style.width = '100%';
-    clonedVoucher.style.boxSizing = 'border-box';
-    exportWrapper.appendChild(clonedVoucher);
-    document.body.appendChild(exportWrapper);
-
-    await new Promise(resolve => setTimeout(resolve, 150));
+    await this.waitForExportReady();
 
     try {
-      const opt = {
-        margin: [6, 6, 6, 6],
-        filename: filename,
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2.5, useCORS: true, letterRendering: true },
-        jsPDF: { unit: 'mm', format: 'a5', orientation: 'landscape' }
-      };
-
-      if (typeof html2pdf !== 'undefined') {
-        await html2pdf().set(opt).from(exportWrapper).save();
-        this.showToast(`Receipt #${receiptNo} PDF downloaded successfully!`, 'success');
-      } else {
+      // html2pdf clones the live page and was capturing a 0-height canvas, which
+      // produced a blank PDF. Render with html2canvas (same path as PNG) then jsPDF.
+      if (typeof html2canvas !== 'function') {
         window.print();
+        return;
       }
+
+      const canvas = await html2canvas(exportWrapper, this.getHtml2CanvasExportOptions(2.5));
+
+      const JsPDF = this.getJsPdfConstructor();
+      if (!JsPDF) {
+        window.print();
+        return;
+      }
+
+      const pdf = new JsPDF({ unit: 'mm', format: 'a5', orientation: 'landscape' });
+      const pageW = pdf.internal.pageSize.getWidth();
+      const pageH = pdf.internal.pageSize.getHeight();
+      const margin = 6;
+      const maxW = pageW - margin * 2;
+      const maxH = pageH - margin * 2;
+      const ratio = Math.min(maxW / canvas.width, maxH / canvas.height);
+      const drawW = canvas.width * ratio;
+      const drawH = canvas.height * ratio;
+      const x = (pageW - drawW) / 2;
+      const y = (pageH - drawH) / 2;
+      pdf.addImage(canvas.toDataURL('image/jpeg', 0.98), 'JPEG', x, y, drawW, drawH);
+      pdf.save(filename);
+      this.showToast(`Receipt #${receiptNo} PDF downloaded successfully!`, 'success');
     } catch (err) {
       console.error('PDF generation error:', err);
       window.print();
@@ -619,9 +656,6 @@ class InvoiceApp {
     }
     this.updatePreviewFromForm();
 
-    const voucherEl = document.querySelector('.receipt-inner-frame');
-    if (!voucherEl) return;
-
     const receiptNo = document.getElementById('receipt-number')?.value.trim() || (specificReceipt ? specificReceipt.receiptNo : 'receipt');
     const donorName = document.getElementById('donor-name')?.value.trim() || (specificReceipt ? specificReceipt.donorName : 'donor');
     const cleanDonor = (donorName || 'donor').replace(/[^a-zA-Z0-9]/g, '_');
@@ -629,37 +663,15 @@ class InvoiceApp {
 
     this.showToast(`Generating image for Receipt #${receiptNo} (PNG)...`, 'info');
 
-    // Create an offscreen export wrapper with fixed standard voucher dimensions (820px)
-    // Ensures clean, un-squished landscape export on ALL devices (mobile, tablet, desktop)
-    const exportWrapper = document.createElement('div');
-    exportWrapper.id = 'cfm-export-sandbox';
-    exportWrapper.style.position = 'fixed';
-    exportWrapper.style.left = '-9999px';
-    exportWrapper.style.top = '0';
-    exportWrapper.style.width = '820px';
-    exportWrapper.style.background = '#FFFFFF';
-    exportWrapper.style.padding = '14px';
-    exportWrapper.style.boxSizing = 'border-box';
-    exportWrapper.style.zIndex = '-9999';
+    const exportWrapper = this.createExportSandbox('cfm-export-sandbox', 14);
+    if (!exportWrapper) return;
 
-    const clonedVoucher = voucherEl.cloneNode(true);
-    clonedVoucher.style.width = '100%';
-    clonedVoucher.style.boxSizing = 'border-box';
-    exportWrapper.appendChild(clonedVoucher);
-    document.body.appendChild(exportWrapper);
-
-    // Wait for clone DOM paint & assets
-    await new Promise(resolve => setTimeout(resolve, 150));
+    // Wait for clone DOM paint, webfonts, and html2canvas-ready layout
+    await this.waitForExportReady();
 
     try {
       if (typeof html2canvas === 'function') {
-        const canvas = await html2canvas(exportWrapper, {
-          scale: 3, // Crisp 300 DPI high-definition resolution
-          useCORS: true,
-          allowTaint: true,
-          backgroundColor: '#ffffff',
-          logging: false
-        });
+        const canvas = await html2canvas(exportWrapper, this.getHtml2CanvasExportOptions(3));
 
         // Clean up sandbox element
         if (exportWrapper.parentNode) {
@@ -983,14 +995,14 @@ class InvoiceApp {
     };
 
     setVal('receipt-number', r.receiptNo || '');
-    setVal('receipt-date', r.date || new Date().toISOString().split('T')[0]);
+    setVal('receipt-date', r.date || this.localISODate());
     setVal('donor-name', r.donorName || '');
     setVal('donor-pan', r.donorPan || '');
     setVal('donor-address', r.donorAddress || '');
     setVal('donor-email', r.donorEmail || '');
     setVal('donor-phone', r.donorPhone || '');
     setVal('receipt-amount', r.amount || '');
-    setVal('receipt-amount-words', r.amountWords || (r.amount ? this.numberToIndianWords(r.amount) + ' Only' : ''));
+    setVal('receipt-amount-words', r.amountWords || (r.amount ? this.amountToIndianWords(r.amount) : ''));
     setVal('payment-ref-no', r.paymentRefNo || '');
     setVal('payment-bank-name', r.bankName || '');
     const schemeChoices = ['King David Music Programme', 'General Charitable Mission', 'Data for Christ Research'];
@@ -1007,6 +1019,7 @@ class InvoiceApp {
     }
 
     if (r.fontStyle) this.setFontStyle(r.fontStyle);
+    this.receiptNumberManual = true;
     this.updatePreviewFromForm();
   }
 
@@ -1034,7 +1047,124 @@ class InvoiceApp {
 
   // ===================== UTILITIES =====================
 
+  parseAmount(val) {
+    if (val === null || val === undefined || val === '') return NaN;
+    const num = Number(String(val).replace(/,/g, '').trim());
+    return Number.isFinite(num) ? num : NaN;
+  }
+
+  formatReceiptAmount(num) {
+    const rounded = Math.round(num * 100) / 100;
+    const hasPaise = Math.round(rounded * 100) % 100 !== 0;
+    const formatted = rounded.toLocaleString('en-IN', {
+      minimumFractionDigits: hasPaise ? 2 : 0,
+      maximumFractionDigits: 2
+    });
+    return hasPaise ? formatted : (formatted + '/-');
+  }
+
+  amountToIndianWords(num) {
+    const rounded = Math.round(Number(num) * 100) / 100;
+    if (!Number.isFinite(rounded) || rounded <= 0) return '';
+    const rupees = Math.floor(rounded);
+    const paise = Math.round((rounded - rupees) * 100);
+    let words = rupees > 0 ? this.numberToIndianWords(rupees) : '';
+    if (paise > 0) {
+      const paiseWords = this.numberToIndianWords(paise) + ' Paise';
+      words = words ? `${words} and ${paiseWords}` : paiseWords;
+    }
+    return `${words} Only`;
+  }
+
+  localISODate(date = new Date()) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
+
+  getJsPdfConstructor() {
+    if (window.jspdf && typeof window.jspdf.jsPDF === 'function') return window.jspdf.jsPDF;
+    if (typeof window.jsPDF === 'function') return window.jsPDF;
+    return null;
+  }
+
+  createExportSandbox(id, paddingPx) {
+    const voucherEl = document.querySelector('.receipt-inner-frame');
+    if (!voucherEl) return null;
+
+    const exportWrapper = document.createElement('div');
+    exportWrapper.id = id;
+    exportWrapper.className = 'cfm-export-sandbox';
+    exportWrapper.style.position = 'fixed';
+    exportWrapper.style.left = '-9999px';
+    exportWrapper.style.top = '0';
+    exportWrapper.style.width = '820px';
+    exportWrapper.style.background = '#FFFFFF';
+    exportWrapper.style.padding = `${paddingPx}px`;
+    exportWrapper.style.boxSizing = 'border-box';
+    exportWrapper.style.zIndex = '-9999';
+    exportWrapper.style.transform = 'none';
+
+    const clonedVoucher = voucherEl.cloneNode(true);
+    clonedVoucher.style.width = '100%';
+    clonedVoucher.style.boxSizing = 'border-box';
+    clonedVoucher.style.transform = 'none';
+    this.applyExportAmountBoxStyles(clonedVoucher);
+    exportWrapper.appendChild(clonedVoucher);
+    document.body.appendChild(exportWrapper);
+    return exportWrapper;
+  }
+
+  applyExportAmountBoxStyles(root) {
+    if (!root) return;
+    const box = root.querySelector('.receipt-amount-box');
+    if (!box) return;
+    box.style.padding = '14px 22px 16px';
+    box.style.minWidth = '210px';
+    box.style.width = 'max-content';
+    box.style.maxWidth = 'calc(100% - 200px)';
+    box.style.minHeight = '58px';
+    box.style.display = 'inline-flex';
+    box.style.alignItems = 'center';
+    box.style.justifyContent = 'center';
+    box.style.gap = '8px';
+    box.style.whiteSpace = 'nowrap';
+    box.style.overflow = 'visible';
+    box.style.lineHeight = '1.3';
+    box.style.boxSizing = 'border-box';
+    box.querySelectorAll('.currency-symbol, .amount-digits').forEach((el) => {
+      el.style.lineHeight = '1.3';
+      el.style.display = 'inline-block';
+      el.style.padding = '0';
+    });
+  }
+
+  async waitForExportReady() {
+    if (document.fonts && document.fonts.ready) {
+      try { await document.fonts.ready; } catch (_) {}
+    }
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    await new Promise(resolve => setTimeout(resolve, 180));
+  }
+
+  getHtml2CanvasExportOptions(scale) {
+    return {
+      scale,
+      useCORS: true,
+      allowTaint: true,
+      backgroundColor: '#ffffff',
+      logging: false,
+      letterRendering: true,
+      onclone: (clonedDoc) => {
+        const sandbox = clonedDoc.querySelector('.cfm-export-sandbox, #cfm-export-sandbox, #cfm-pdf-sandbox');
+        this.applyExportAmountBoxStyles(sandbox || clonedDoc);
+      }
+    };
+  }
+
   numberToIndianWords(num) {
+    num = Math.floor(Math.abs(Number(num) || 0));
     if (num === 0) return 'Zero';
     const units = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine',
                    'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen',
@@ -1067,7 +1197,10 @@ class InvoiceApp {
     num %= 1000;
     const hundreds = num;
 
-    if (crores > 0) parts.append ? parts.append(twoDigits(crores) + ' Crore') : parts.push(twoDigits(crores) + ' Crore');
+    if (crores > 0) {
+      const croreWords = crores > 99 ? this.numberToIndianWords(crores) : twoDigits(crores);
+      parts.push(croreWords + ' Crore');
+    }
     if (lakhs > 0) parts.push(twoDigits(lakhs) + ' Lakh');
     if (thousands > 0) parts.push(twoDigits(thousands) + ' Thousand');
     if (hundreds > 0) parts.push(threeDigits(hundreds));
@@ -1134,6 +1267,15 @@ class InvoiceApp {
       const el = document.getElementById(id);
       if (el) el.addEventListener('input', () => this.updatePreviewFromForm());
     });
+
+    const receiptNoEl = document.getElementById('receipt-number');
+    if (receiptNoEl) {
+      receiptNoEl.addEventListener('input', () => {
+        this.receiptNumberManual = true;
+      });
+    }
+
+    window.addEventListener('resize', () => this.fitReceiptPreview());
 
     document.querySelectorAll('input[name="payment_mode"]').forEach(r => {
       r.addEventListener('change', () => this.updatePreviewFromForm());
