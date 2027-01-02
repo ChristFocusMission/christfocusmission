@@ -51,6 +51,7 @@ h1, h2, h3, h4, .font-heading {
   position: relative;
   overflow: hidden;
   transition: all 0.3s ease;
+  min-width: 680px;
 }
 
 /* Inner Double Security Border as on the original physical voucher */
@@ -107,21 +108,51 @@ h1, h2, h3, h4, .font-heading {
 .receipt-dotted-line {
   border-bottom: 1.5px dotted #94A3B8;
   display: inline-block;
-  padding: 0 8px;
+  padding: 2px 8px 4px;
   min-height: 28px;
-  line-height: 26px;
+  line-height: 1.35;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
-/* Big Amount Display Box (Bottom Left) - Flawlessly Centered in Browser & html2canvas */
+#printable-receipt-area {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+#printable-receipt-card.is-scaled {
+  transform-origin: top left;
+}
+
+.receipt-amount-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+/* Big Amount Display Box (Bottom Left). Extra padding keeps glyphs off the
+   border in the live preview, print CSS, html2canvas PNG, and PDF export. */
 .receipt-amount-box {
   border: 2px solid #1A1F52;
   background-color: #FFFFFF;
-  padding: 6px 16px;
-  width: 200px;
+  padding: 14px 22px 16px;
+  min-width: 210px;
+  width: max-content;
+  max-width: calc(100% - 200px);
+  min-height: 58px;
   text-align: center;
   border-radius: 6px;
   box-sizing: border-box;
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
+  overflow: visible;
+  line-height: 1.3;
+  flex-shrink: 0;
 }
 
 .receipt-amount-box .currency-symbol {
@@ -129,9 +160,10 @@ h1, h2, h3, h4, .font-heading {
   font-size: 24px;
   font-weight: 800;
   color: #1A1F52;
-  line-height: 1.1;
-  display: inline;
+  line-height: 1.3;
+  display: inline-block;
   vertical-align: middle;
+  padding: 0;
 }
 
 .receipt-amount-box .amount-digits {
@@ -139,10 +171,11 @@ h1, h2, h3, h4, .font-heading {
   font-size: 24px;
   font-weight: 800;
   color: #1A1F52;
-  letter-spacing: 0.04em;
-  line-height: 1.1;
-  display: inline;
+  letter-spacing: 0.03em;
+  line-height: 1.3;
+  display: inline-block;
   vertical-align: middle;
+  padding: 0;
 }
 
 /* Custom Checkbox for Payment Mode - Clean paper receipt voucher style */
@@ -226,8 +259,15 @@ h1, h2, h3, h4, .font-heading {
     border: none !important;
     width: 100% !important;
     max-width: 195mm !important;
+    min-width: 0 !important;
     margin: 0 auto !important;
     page-break-inside: avoid !important;
+    transform: none !important;
+  }
+
+  #printable-receipt-area {
+    height: auto !important;
+    overflow: visible !important;
   }
 
   .receipt-inner-frame {
@@ -244,8 +284,19 @@ h1, h2, h3, h4, .font-heading {
   .receipt-amount-box {
     border: 2px solid #000 !important;
     background: #FAFAFA !important;
+    padding: 14px 22px 16px !important;
+    min-height: 58px !important;
+    width: max-content !important;
+    max-width: calc(100% - 200px) !important;
+    white-space: nowrap !important;
+    overflow: visible !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
+  }
+
+  .receipt-amount-box .currency-symbol,
+  .receipt-amount-box .amount-digits {
+    line-height: 1.3 !important;
   }
 
   .font-handwriting {
@@ -253,4 +304,34 @@ h1, h2, h3, h4, .font-heading {
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
+}
+
+/* html2canvas / jsPDF clone the off-screen sandbox, not the live preview.
+   Keep the same amount-box padding there so downloaded PNG/PDF files match. */
+#cfm-export-sandbox .receipt-amount-box,
+#cfm-pdf-sandbox .receipt-amount-box,
+.cfm-export-sandbox .receipt-amount-box {
+  padding: 14px 22px 16px !important;
+  min-width: 210px !important;
+  width: max-content !important;
+  max-width: calc(100% - 200px) !important;
+  min-height: 58px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  white-space: nowrap !important;
+  overflow: visible !important;
+  line-height: 1.3 !important;
+  box-sizing: border-box !important;
+}
+
+#cfm-export-sandbox .receipt-amount-box .currency-symbol,
+#cfm-export-sandbox .receipt-amount-box .amount-digits,
+#cfm-pdf-sandbox .receipt-amount-box .currency-symbol,
+#cfm-pdf-sandbox .receipt-amount-box .amount-digits,
+.cfm-export-sandbox .receipt-amount-box .currency-symbol,
+.cfm-export-sandbox .receipt-amount-box .amount-digits {
+  line-height: 1.3 !important;
+  display: inline-block !important;
 }

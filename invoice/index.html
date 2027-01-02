@@ -41,10 +41,12 @@
   <!-- Confetti Celebration CDN -->
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
 
-  <!-- HTML2PDF CDN for Client-side Direct High-Res PDF Rendering -->
+  <!-- HTML2PDF CDN kept as fallback; PDF export uses html2canvas + jsPDF directly -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <!-- HTML2Canvas CDN for High-Res PNG/JPEG Image Generation (WhatsApp & Mobile Sharing) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <!-- jsPDF UMD build so PDF export can use the same canvas path as image download -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
   <!-- Firebase Compatibility SDKs (Identical to CFM CRM) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -52,7 +54,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 
   <!-- Custom App Styles -->
-  <link rel="stylesheet" href="css/styles.css?v=20261102_v15">
+  <link rel="stylesheet" href="css/styles.css?v=20270102_v18">
 </head>
 <body class="bg-slate-100 min-h-screen flex flex-col text-slate-800">
 
@@ -312,7 +314,7 @@
                   <label class="block text-xs font-bold text-slate-700 mb-1">Donation Amount (INR ₹) *</label>
                   <div class="relative">
                     <span class="absolute inset-y-0 left-0 pl-3 flex items-center font-bold text-base text-slate-500">₹</span>
-                    <input type="number" id="receipt-amount" required min="1" step="1" placeholder="5000"
+                    <input type="number" id="receipt-amount" required min="0.01" step="0.01" placeholder="5000"
                            oninput="app.handleAmountChange(this.value)"
                            class="w-full pl-8 pr-3 py-2.5 text-sm font-bold font-mono bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-600 focus:bg-white text-slate-900">
                   </div>
@@ -512,7 +514,7 @@
                     </div>
 
                     <!-- Line 7: Amount Box (Left) & Authorized Signatory (Right) -->
-                    <div class="flex items-center justify-between pt-4 pb-2">
+                    <div class="receipt-amount-row pt-4 pb-2">
                       <!-- Big Rupee Amount Box -->
                       <div class="receipt-amount-box">
                         <span class="currency-symbol">₹</span>
@@ -750,7 +752,7 @@
 
   <!-- App Script Dependencies with cache busting -->
   <script src="/js/cfm-auth.js?v=20261225_v16"></script>
-  <script src="js/firebase-config.js?v=20261225_v16"></script>
-  <script src="js/app.js?v=20261225_v16"></script>
+  <script src="js/firebase-config.js?v=20270102_v18"></script>
+  <script src="js/app.js?v=20270102_v18"></script>
 </body>
 </html>
